@@ -754,7 +754,7 @@ function slotDialog(r,n,p,d){const root=info(`${r.name} · ${sectionName(r,n)} �
  capacity.min=1;capacity.step=1;capacity.placeholder='Capacidad de un contenedor lleno';
  const boxes=el('section',undefined,'slot-inputs');weights.append(boxes);
  const boxCount=field(boxes,'Cajas en esta posición',location.boxCount||'','number');
- const boxMode=choose(boxes,'Peso de una caja',[['gross','Capturar peso bruto'],['calculated','Calcular con tara y piezas']],location.boxMode||'gross');
+ const boxMode=choose(boxes,'Peso de una caja',[['gross','Capturar peso bruto'],['calculated','Calcular con peso de la caja vacía y piezas']],location.boxMode||'gross');
  const gross=field(boxes,'Peso bruto por caja (kg)',location.boxGrossKg||'','number');
  const boxTare=field(boxes,'Peso de la caja vacía (kg)',location.boxTareKg||'','number');
  const pack=Number(d.quantity);
