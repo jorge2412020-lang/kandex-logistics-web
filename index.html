@@ -191,6 +191,15 @@ function validateWeights(d){
  if(present(d.pieceKg)&&!positive(d.pieceKg))throw Error('El peso por pieza debe ser mayor que cero.');
  if(present(d.repack)&&!whole(d.repack))throw Error('El reempaque debe ser un entero positivo.');
  for(const l of d.locations||[]){
+  if(l.handling==='supplier'){
+   if(!whole(l.boxCount))throw Error('Indica cuántas cajas hay en la posición.');
+   if(l.boxMode==='gross'){
+    if(!positive(l.boxGrossKg))throw Error('Indica el peso bruto de una caja.');
+   }else if(l.boxMode!=='calculated'||!positive(l.boxTareKg)||!whole(l.boxPieces)||!positive(d.pieceKg)){
+    throw Error('Para calcular la caja, registra su peso vacío, las piezas por caja y el peso por pieza del material.');
+   }
+   continue;
+  }
   if(present(l.piecesPerContainer)&&!whole(l.piecesPerContainer))throw Error('Las piezas por contenedor deben ser un entero positivo.');
   if(present(l.containerKg)&&!positive(l.containerKg))throw Error('Indica un peso vacío positivo.');
   if(present(l.containers)){
@@ -199,8 +208,13 @@ function validateWeights(d){
  }
  for(const l of d.locations||[])if(present(l.pieces)&&!whole(l.pieces))throw Error('Las piezas por posición deben ser un entero positivo.');
 }
+function supplierBoxKg(d,l){
+ if(l.boxMode==='gross')return positive(l.boxGrossKg)?Number(l.boxGrossKg):null;
+ if(!positive(l.boxTareKg)||!whole(l.boxPieces)||!positive(d.pieceKg))return null;
+ return Number(l.boxTareKg)+Number(l.boxPieces)*Number(d.pieceKg);
+}
 function containerExposure(d,l,limit){
- const kg=positive(d.pieceKg)&&whole(l.piecesPerContainer)&&positive(l.containerKg)
+ const kg=l.handling==='supplier'?supplierBoxKg(d,l):positive(d.pieceKg)&&whole(l.piecesPerContainer)&&positive(l.containerKg)
   ?Number(d.pieceKg)*Number(l.piecesPerContainer)+Number(l.containerKg):null;
  if(kg===null||!positive(limit))return {kg,state:'pending'};
  const difference=kg-Number(limit);
@@ -208,6 +222,10 @@ function containerExposure(d,l,limit){
  return {kg,state:equal?'equal':difference>0?'over':'under',excess:equal?0:Math.max(0,difference)};
 }
 function positionWeight(d,l){
+ if(l.handling==='supplier'){
+  const kg=supplierBoxKg(d,l);
+  return {material:null,containers:0,total:kg!==null&&whole(l.boxCount)?kg*Number(l.boxCount):null};
+ }
  const material=positive(d.pieceKg)&&whole(l.pieces)?Number(d.pieceKg)*Number(l.pieces):null;
  const containers=Number(l.containerKg||0)*Number(l.containers||0);
  return {material,containers,total:material===null?null:material+containers};
@@ -586,7 +604,7 @@ function rackEditor(original){const area=selectedPlan(draft);let spot={x:40,y:10
  function showMode(){const named=mode.value==='subracks';codes.parentElement.hidden=!named;input.levels.parentElement.firstChild.textContent=named?'Posiciones por subrack (un valor para todos o uno por subrack)':'Posiciones por nivel, desde N1';}
  mode.onchange=()=>{if(!original&&mode.value==='subracks')input.levels.value='4';showMode();};showMode();
  const ergoGroup=el('fieldset'),limits=el('div',undefined,'formgrid');
- ergoGroup.append(el('legend','Ergonomía por nivel'),el('p','Límite definido por la empresa para un contenedor lleno (kg).','muted'),limits);
+ ergoGroup.append(el('legend','Ergonomía por nivel'),el('p','Límite definido por la empresa por caja o contenedor (kg).','muted'),limits);
  form.append(ergoGroup);
  const limitValues=[...(original?.ergoLimits||[])];
  function drawLimits(){
@@ -640,7 +658,7 @@ function renderRack(panel,r){if(!r){panel.append(el('h2','Selecciona un rack'),e
  if(moveSource)panel.append(el('p','Reubicación activa: selecciona una posición libre.', 'notice'),btn('Cancelar reubicación',()=>{moveSource=null;refreshWarehouse();}));
  const palette=new Map(projectList().map(p=>[p.name.toLowerCase(),p.color]));const occupied=Warehouse.occupants(r,materials),front=el('div',undefined,'rack-front');for(let n=r.levels.length;n>=1;n--){const row=el('div',undefined,'rack-level');const label=el('div',sectionName(r,n),'level-label'),level=load?.levels[n-1];
  if(ergo){
-  const limit=r.ergoLimits?.[n-1];label.append(el('span',limit?'Límite por contenedor · '+formatKg(Number(limit)):'Límite pendiente','level-weight'));
+  const limit=r.ergoLimits?.[n-1];label.append(el('span',limit?'Límite por unidad de manejo · '+formatKg(Number(limit)):'Límite pendiente','level-weight'));
  }
  if(level){
   const percent=level.limit?(level.kg/level.limit*100).toLocaleString('es-MX',{maximumSignificantDigits:9})+' %':'';
@@ -663,7 +681,7 @@ function renderRack(panel,r){if(!r){panel.append(el('h2','Selecciona un rack'),e
  if(ergo&&d){
   const loc=d.locations.find(l=>l.rackId===r.id&&Number(l.level)===n&&Number(l.position)===p);
   const result=Warehouse.containerExposure(d,loc,r.ergoLimits?.[n-1]);
-  if(result.kg!==null)slot.append(el('small',formatKg(result.kg)));
+  if(result.kg!==null)slot.append(el('small',formatKg(result.kg)+(loc.handling==='supplier'?' / caja':'')));
   slot.append(el('strong',exposureText(result),'ergo-status'));
   slot.classList.toggle('ergo-exceeded',result.state==='over');
  }
@@ -721,6 +739,12 @@ function slotDialog(r,n,p,d){const root=info(`${r.name} · ${sectionName(r,n)} �
  title.append(el('strong',d.part),document.createTextNode(' · '+d.name));
  identity.append(title,photo,slotProjects(d));
  get('photos',d.photoIds[0]).then(record=>{if(photo.isConnected&&record)photo.src=url(record.blob||record.thumb,warehouseUrls);}).catch(error);
+ function choose(parent,title,options,current){
+  const label=el('label',title),select=el('select');
+  for(const [key,text] of options)select.add(new Option(text,key));
+  select.value=current;label.append(select);parent.append(label);return select;
+ }
+ const handling=choose(weights,'Unidad de manejo en esta posición',[['warehouse','Contenedor del almacén'],['supplier','Caja de proveedor']],location.handling||'warehouse');
  const pieces=field(weights,'Piezas en esta posición',location.pieces||'','number');pieces.min=1;pieces.step=1;
  const count=field(weights,'Contenedores',location.containers||'','number');count.min=1;count.step=1;
  const unit=el('select');unit.setAttribute('aria-label','Unidad del contenedor');
@@ -728,20 +752,40 @@ function slotDialog(r,n,p,d){const root=info(`${r.name} · ${sectionName(r,n)} �
  const tare=field(weights,'Peso por contenedor vacío',unit.value==='g'?shiftWeight(location.containerKg,3):location.containerKg||'','number');tare.step='any';tare.min=0;tare.parentElement.append(unit);
  const capacity=field(weights,'Ergonomía · Piezas por contenedor',location.piecesPerContainer||'','number');
  capacity.min=1;capacity.step=1;capacity.placeholder='Capacidad de un contenedor lleno';
+ const boxes=el('section',undefined,'slot-inputs');weights.append(boxes);
+ const boxCount=field(boxes,'Cajas en esta posición',location.boxCount||'','number');
+ const boxMode=choose(boxes,'Peso de una caja',[['gross','Capturar peso bruto'],['calculated','Calcular con tara y piezas']],location.boxMode||'gross');
+ const gross=field(boxes,'Peso bruto por caja (kg)',location.boxGrossKg||'','number');
+ const boxTare=field(boxes,'Peso de la caja vacía (kg)',location.boxTareKg||'','number');
+ const pack=Number(d.quantity);
+ const boxPieces=field(boxes,'Piezas en cada caja',location.boxPieces||(Number.isSafeInteger(pack)&&pack>0?pack:''),'number');
+ for(const input of [gross,boxTare]){input.min=0;input.step='any';}
+ for(const input of [boxCount,boxPieces]){input.min=1;input.step=1;}
+ boxes.append(el('small','El cálculo usa el mismo peso por caja para todas las cajas de esta posición.','muted'));
  const summary=el('output'),exposure=el('output');weights.append(summary,exposure);
- const values=()=>({piecesPerContainer:capacity.value,pieces:pieces.value,containers:count.value,containerUnit:unit.value,containerKg:unit.value==='g'?shiftWeight(tare.value,-3):tare.value});
+ const values=()=>({handling:handling.value,boxMode:boxMode.value,boxCount:boxCount.value,boxGrossKg:gross.value,boxTareKg:boxTare.value,boxPieces:boxPieces.value,piecesPerContainer:capacity.value,pieces:pieces.value,containers:count.value,containerUnit:unit.value,containerKg:unit.value==='g'?shiftWeight(tare.value,-3):tare.value});
  const update=()=>{
+  const supplier=handling.value==='supplier';
+  boxes.style.display=supplier?'':'none';
+  for(const input of [count,tare,capacity])input.parentElement.style.display=supplier?'none':'';
+  const measured=boxMode.value==='gross';
+  gross.parentElement.style.display=measured?'':'none';
+  for(const input of [boxTare,boxPieces])input.parentElement.style.display=measured?'none':'';
   const l=values(),w=Warehouse.positionWeight(d,l),incomplete=Boolean(count.value)&&!tare.value;
   const result=Warehouse.containerExposure(d,l,r.ergoLimits?.[n-1]);
-  exposure.textContent='Ergonomía · '+(result.kg!==null?formatKg(result.kg)+' por contenedor · ':'')+exposureText(result);
+  exposure.textContent='Ergonomía · '+(result.kg!==null?formatKg(result.kg)+(supplier?' por caja · ':' por contenedor · '):'')+exposureText(result);
   exposure.classList.toggle('weight-over',result.state==='over');
+  if(supplier){
+   summary.replaceChildren(el('strong','Carga de la posición · '+(w.total===null?'Pendiente':formatKg(w.total))));
+   return;
+  }
   summary.replaceChildren(el('span','Material · '+(w.material===null?'Pendiente':formatKg(w.material))),el('span','Contenedores · '+(incomplete?'Pendiente':formatKg(w.containers))),el('strong','Total · '+(incomplete||w.total===null?'Pendiente':formatKg(w.total))));
  };
- for(const control of [pieces,count,unit,tare,capacity])control.oninput=update;update();
+ for(const control of [pieces,count,unit,tare,capacity,handling,boxMode,boxPieces,boxTare,gross,boxCount])control.oninput=update;update();
  weights.append(btn('Guardar cambios',async()=>{try{await mutateCatalog((w,rows)=>{
   const current=rows.find(x=>x.id===d.id),l=current?.locations.find(l=>l.rackId===r.id&&Number(l.level)===n&&Number(l.position)===p);
   if(!l||current.modified!==d.modified)throw Error('La posición cambió. Vuelve a abrirla.');
-  Object.assign(l,values());current.modified=new Date().toISOString();return {warehouse:w,materials:rows};
+  Object.assign(l,values());Warehouse.validateWeights(current);current.modified=new Date().toISOString();return {warehouse:w,materials:rows};
  });$('#infoDialog').close();await reload();toast('Carga de la posición guardada.');}catch(err){error(err);}}));
  const actions=el('div',undefined,'slot-actions');root.append(actions);actions.append(btn('Ver ficha',()=>{$('#infoDialog').close();openFromWarehouse(d.id);}),btn('Imprimir ficha',()=>{$('#infoDialog').close();printSheet(d);}),btn('Reubicar material',()=>{moveSource={materialId:d.id,rackId:r.id,level:n,position:p};$('#infoDialog').close();refreshWarehouse();toast('Selecciona cualquier posición libre del almacén.');}),btn('Liberar posición',async()=>{if(busy||!confirm('Se quitará esta locación del material; su ficha se conserva. ¿Continuar?'))return;busy=true;try{await mutateCatalog((w,rows)=>{const current=rows.find(x=>x.id===d.id),index=current?.locations.findIndex(l=>l.rackId===r.id&&Number(l.level)===n&&Number(l.position)===p);if(index===undefined||index<0)throw Error('Esta posición cambió. Recarga el almacén.');current.locations.splice(index,1);current.modified=new Date().toISOString();return {warehouse:w,materials:rows};});$('#infoDialog').close();await reload();toast('Posición liberada.');}catch(e){error(e);}finally{busy=false;}}));return;}
  const moving=moveSource&&materials.find(x=>x.id===moveSource.materialId);root.append(el('p',moving?`Mover ${moving.part} a esta posición. Se liberará su posición anterior.`:'Busca un material del catálogo para asignarlo a esta posición.'));const original=moving?.locations.find(l=>l.rackId===moveSource.rackId&&Number(l.level)===moveSource.level&&Number(l.position)===moveSource.position);const pcs=field(root,'Piezas en esta posición',original?.pieces||'','number');pcs.min='1';pcs.step='1';pcs.placeholder='Pendiente';const search=el('input');search.placeholder='Buscar por número o nombre';search.setAttribute('aria-label','Buscar material para asignar');root.append(search);const results=el('div',undefined,'assignment-results');root.append(results);
