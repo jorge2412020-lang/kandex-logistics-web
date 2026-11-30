@@ -195,7 +195,10 @@ function validateWeights(d){
    if(!whole(l.boxCount))throw Error('Indica cuántas cajas hay en la posición.');
    if(l.boxMode==='gross'){
     if(!positive(l.boxGrossKg))throw Error('Indica el peso bruto de una caja.');
-   }else if(l.boxMode!=='calculated'||!positive(l.boxTareKg)||!whole(l.boxPieces)||!positive(d.pieceKg)){
+   }else if(['pieces','calculated'].includes(l.boxMode)){
+    if(present(l.boxTareKg)&&!positive(l.boxTareKg))throw Error('El peso de la caja vacía debe ser positivo.');
+    if(!whole(l.boxPieces)||!positive(d.pieceKg))throw Error('Indica las piezas en caja y registra el peso por pieza en el catálogo.');
+   }else{
     throw Error('Para calcular la caja, registra su peso vacío, las piezas por caja y el peso por pieza del material.');
    }
    continue;
@@ -208,10 +211,11 @@ function validateWeights(d){
  }
  for(const l of d.locations||[])if(present(l.pieces)&&!whole(l.pieces))throw Error('Las piezas por posición deben ser un entero positivo.');
 }
+function missingBoxWeight(l){return l.handling==='supplier'&&l.boxMode!=='gross'&&!present(l.boxTareKg);}
 function supplierBoxKg(d,l){
  if(l.boxMode==='gross')return positive(l.boxGrossKg)?Number(l.boxGrossKg):null;
- if(!positive(l.boxTareKg)||!whole(l.boxPieces)||!positive(d.pieceKg))return null;
- return Number(l.boxTareKg)+Number(l.boxPieces)*Number(d.pieceKg);
+ if(!whole(l.boxPieces)||!positive(d.pieceKg))return null;
+ return Number(l.boxTareKg||0)+Number(l.boxPieces)*Number(d.pieceKg);
 }
 function containerExposure(d,l,limit){
  const kg=l.handling==='supplier'?supplierBoxKg(d,l):positive(d.pieceKg)&&whole(l.piecesPerContainer)&&positive(l.containerKg)
@@ -219,6 +223,7 @@ function containerExposure(d,l,limit){
  if(kg===null||!positive(limit))return {kg,state:'pending'};
  const difference=kg-Number(limit);
  const equal=Math.abs(difference)<=Number.EPSILON*Math.max(kg,Number(limit))*4;
+ if(missingBoxWeight(l)&&(equal||difference<0))return {kg,state:'missingBox'};
  return {kg,state:equal?'equal':difference>0?'over':'under',excess:equal?0:Math.max(0,difference)};
 }
 function positionWeight(d,l){
@@ -283,7 +288,7 @@ function removePlan(w,rows,id,emptyPlan){
  }
  return {warehouse:w,materials:rows};
 }
-const api={containerExposure,positionWeight,migrateProjects,projectMatches,rackLoad,validateWeights,removePlan,usesLabel,changeLabel,usageBreakdown,empty,projects,matches,bounds,validate,occupants,stats,sync,assign,resolveLocation,reconcile};root.Warehouse=api;if(typeof module!=='undefined')module.exports=api;
+const api={missingBoxWeight,containerExposure,positionWeight,migrateProjects,projectMatches,rackLoad,validateWeights,removePlan,usesLabel,changeLabel,usageBreakdown,empty,projects,matches,bounds,validate,occupants,stats,sync,assign,resolveLocation,reconcile};root.Warehouse=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 </script><script>'use strict';
 const $=s=>document.querySelector(s), fields=['supplierPart','cass','pieceKg','pieceWeightUnit','repack','part','name','category','features','unit','packaging','quantity','project','special','notes'];
@@ -335,7 +340,7 @@ async function select(id){selected=id;render();await showDetail();if(innerWidth<
 async function showDetail(){revoke(detailUrls);const root=$('#detail'),d=materials.find(d=>d.id===selected);root.replaceChildren();const head=el('div',undefined,'actions');head.append(el('h2','Detalle del material'));root.append(head);if(!d){root.append(el('div','⌖','empty-icon'),el('p','Selecciona una pieza para consultar su ficha, fotografías y locaciones.','muted'));return;}
  head.append(btn('Mover a papelera',()=>trashMaterial(d)),btn('Editar',()=>openEditor(d)),btn('Imprimir ficha',()=>printSheet(d)));const img=el('img');img.className='detail-img';img.alt=d.name;img.tabIndex=0;img.onclick=()=>gallery(d);img.onkeydown=e=>{if(e.key==='Enter')gallery(d);};root.append(img,btn(`Ampliar fotografías (${d.photoIds.length})`,()=>gallery(d),'textbtn'));if(d.demo)root.append(el('div','MATERIAL FICTICIO','demo-badge'));root.append(el('div',d.part,'detail-part'),el('p',d.name,'detail-name'));
  const titles={supplierPart:'Número de parte del proveedor',cass:'CASS',pieceKg:weightCaption(d),repack:'Reempaque (piezas)',category:'Categoría',features:'Características',unit:'Unidad de manejo',packaging:'Presentación del empaque',quantity:'Empaque (piezas)',project:'Proyecto / variante',special:'Características especiales',notes:'Observaciones de manejo'};
- Object.entries(titles).forEach(([k,t])=>{if(d[k]){const row=el('div',undefined,'dl-row');row.append(el('small',t),el('div',k==='project'?projectText(d):k==='pieceKg'?displayedWeight(d):d[k]));root.append(row);}});const row=el('div',undefined,'dl-row');row.append(el('small','Locaciones'));row.append(locationSummary(d.locations));root.append(row,el('p',`Alta: ${new Date(d.created).toLocaleDateString('es-MX')} · Actualizado: ${new Date(d.modified).toLocaleDateString('es-MX')}`,'muted'));
+ Object.entries(titles).forEach(([k,t])=>{if(d[k]){const row=el('div',undefined,'dl-row');row.append(el('small',t),el('div',k==='project'?projectText(d):k==='pieceKg'?displayedWeight(d):d[k]));root.append(row);}});const row=el('div',undefined,'dl-row');row.append(el('small','Locaciones'));row.append(locationSummary(d.locations,true));root.append(row,el('p',`Alta: ${new Date(d.created).toLocaleDateString('es-MX')} · Actualizado: ${new Date(d.modified).toLocaleDateString('es-MX')}`,'muted'));
  const p=await get('photos',d.photoIds[0]);if(p&&img.isConnected)img.src=url(p.blob,detailUrls);
 }
 function locationRow(l={}){
@@ -633,6 +638,7 @@ function rackSideControl(r){
 }
 let weightRackId=null,ergoRackId=null;
 function exposureText(result){
+ if(result.state==='missingBox')return 'Peso total pendiente';
  if(result.state==='pending')return 'Sin datos';
  if(result.state==='over')return 'Exceso +'+formatKg(result.excess);
  return result.state==='equal'?'Al límite':'Aceptable';
@@ -682,7 +688,7 @@ function renderRack(panel,r){if(!r){panel.append(el('h2','Selecciona un rack'),e
   const loc=d.locations.find(l=>l.rackId===r.id&&Number(l.level)===n&&Number(l.position)===p);
   const result=Warehouse.containerExposure(d,loc,r.ergoLimits?.[n-1]);
   if(result.kg!==null)slot.append(el('small',formatKg(result.kg)+(loc.handling==='supplier'?' / caja':'')));
-  slot.append(el('strong',exposureText(result),'ergo-status'));
+  if(!Warehouse.missingBoxWeight(loc)||result.state==='over')slot.append(el('strong',exposureText(result),'ergo-status'));
   slot.classList.toggle('ergo-exceeded',result.state==='over');
  }
  slots.append(cell);}if(slots.childElementCount){row.append(slots);front.append(row);}}if(onlyFree&&!stat.free)front.append(el('p','Sin posiciones libres.'));panel.append(front,el('p','Selecciona una posición para consultar, asignar o reubicar un material.','muted'));
@@ -754,11 +760,15 @@ function slotDialog(r,n,p,d){const root=info(`${r.name} · ${sectionName(r,n)} �
  capacity.min=1;capacity.step=1;capacity.placeholder='Capacidad de un contenedor lleno';
  const boxes=el('section',undefined,'slot-inputs');weights.append(boxes);
  const boxCount=field(boxes,'Cajas en esta posición',location.boxCount||'','number');
- const boxMode=choose(boxes,'Peso de una caja',[['gross','Capturar peso bruto'],['calculated','Peso con caja y piezas']],location.boxMode||'gross');
+ const modes=[['pieces','Piezas en caja']];
+ const savedGross=location.boxMode==='gross'&&Number(location.boxGrossKg)>0;
+ if(savedGross)modes.push(['gross','Peso bruto registrado']);
+ const boxMode=choose(boxes,'Cálculo por caja',modes,savedGross?'gross':'pieces');
+ if(!savedGross)boxMode.parentElement.hidden=true;
  const gross=field(boxes,'Peso bruto por caja (kg)',location.boxGrossKg||'','number');
- const boxTare=field(boxes,'Peso de la caja vacía (kg)',location.boxTareKg||'','number');
+ const boxTare=field(boxes,'Peso de la caja vacía (kg, opcional)',location.boxTareKg||'','number');
  const pack=Number(d.quantity);
- const boxPieces=field(boxes,'Piezas en cada caja',location.boxPieces||(Number.isSafeInteger(pack)&&pack>0?pack:''),'number');
+ const boxPieces=field(boxes,'Piezas en caja',location.boxPieces||(Number.isSafeInteger(pack)&&pack>0?pack:''),'number');
  for(const input of [gross,boxTare]){input.min=0;input.step='any';}
  for(const input of [boxCount,boxPieces]){input.min=1;input.step=1;}
  boxes.append(el('small','El cálculo usa el mismo peso por caja para todas las cajas de esta posición.','muted'));
@@ -770,13 +780,17 @@ function slotDialog(r,n,p,d){const root=info(`${r.name} · ${sectionName(r,n)} �
   for(const input of [count,tare,capacity])input.parentElement.style.display=supplier?'none':'';
   const measured=boxMode.value==='gross';
   gross.parentElement.style.display=measured?'':'none';
-  for(const input of [boxTare,boxPieces])input.parentElement.style.display=measured?'none':'';
+  boxPieces.parentElement.style.display=measured?'none':'';
+  boxTare.parentElement.style.display=measured?'none':'';
   const l=values(),w=Warehouse.positionWeight(d,l),incomplete=Boolean(count.value)&&!tare.value;
   const result=Warehouse.containerExposure(d,l,r.ergoLimits?.[n-1]);
   exposure.textContent='Ergonomía · '+(result.kg!==null?formatKg(result.kg)+(supplier?' por caja · ':' por contenedor · '):'')+exposureText(result);
   exposure.classList.toggle('weight-over',result.state==='over');
   if(supplier){
-   summary.replaceChildren(el('strong','Carga de la posición · '+(w.total===null?'Pendiente':formatKg(w.total))));
+   const contentsOnly=Warehouse.missingBoxWeight(l);
+   summary.replaceChildren(el('strong',(contentsOnly?'Peso de las piezas en la posición · ':'Carga de la posición · ')+(w.total===null?'Pendiente':formatKg(w.total))));
+   if(contentsOnly)summary.append(el('small',missingBoxNotice,'muted'));
+   if(contentsOnly)summary.prepend(el('span','Peso del contenido por caja · '+(result.kg===null?'Pendiente':formatKg(result.kg))));
    return;
   }
   summary.replaceChildren(el('span','Material · '+(w.material===null?'Pendiente':formatKg(w.material))),el('span','Contenedores · '+(incomplete?'Pendiente':formatKg(w.containers))),el('strong','Total · '+(incomplete||w.total===null?'Pendiente':formatKg(w.total))));
@@ -803,7 +817,8 @@ const planFor=(w,r)=>plans(w).find(p=>p.id===(r?.planId||'main'))||plans(w)[0];
 const locationPlan=l=>planFor(warehouse,warehouse.racks.find(r=>r.id===l.rackId));
 const rackText=l=>slotText({zone:l.zone,rack:l.rack});
 const locText=l=>{const rack=warehouse.racks.find(r=>r.id===l.rackId);return [locationPlan(l).name,rack?.subracks? [rackText(l),sectionName(rack,Number(l.level)),'Posición '+l.position].join(' · '):slotText(l)].join(' · ');};
-function locationSummary(locations){
+const missingBoxNotice='Falta añadir el peso de la caja vacía';
+function locationSummary(locations,showBoxNotice=false){
  const summary=el('div',undefined,'location-summary');
  if(!locations.length){summary.textContent='Sin locación';return summary;}
  const groups=new Map(),byId=new Map(warehouse.racks.map(r=>[r.id,r]));
@@ -820,6 +835,10 @@ function locationSummary(locations){
   const level=rack?.subracks?.[Number(l.level)-1]||(l.level?'Nivel '+l.level:'Nivel sin registrar');
   if(!levels.has(level))levels.set(level,new Set());
   levels.get(level).add(l.position||'');
+  if(showBoxNotice&&Warehouse.missingBoxWeight(l)){
+   const positions=levels.get(level);
+   (positions.missingBoxes??=new Set()).add(l.position||'Sin registrar');
+  }
  }
  for(const [name,plants] of sorted(groups)){
   let first=true;
@@ -832,6 +851,7 @@ function locationSummary(locations){
      const values=[...positions].filter(Boolean).sort(order.compare);
      const listing=values.length?(values.length===1?'Posición ':'Posiciones ')+values.join(', '):'';
      summary.append(el('div',[level,listing,positions.has('')?'Posición sin registrar':''].filter(Boolean).join(' · ')));
+     if(positions.missingBoxes)summary.append(el('small',missingBoxNotice+' · Pos. '+[...positions.missingBoxes].sort(order.compare).join(', '),'muted'));
     }
    }
   }
