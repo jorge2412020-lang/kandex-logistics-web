@@ -76,7 +76,7 @@ html:not(.signed-in) .shell,html:not(.signed-in) #printSheet,[hidden]{display:no
 </div><section id="warehouseView" hidden></section><footer><span id="saveState">Datos en este equipo · Sin sincronización</span><button id="about" class="textbtn">Acerca de KANDEX</button></footer></main></div>
 <dialog id="editor"><form autocomplete="off" id="materialForm"><div class="dialoghead"><div><span class="eyebrow">FICHA DE ALMACÉN</span><h2 id="editorTitle">Agregar material</h2></div><button type="button" class="close" aria-label="Cerrar formulario" id="closeEditor">×</button></div><p class="muted">Los campos con * son obligatorios. La primera fotografía es la principal.</p><div class="formgrid">
 <label>Número de parte *<input name="part" required maxlength="100" autocomplete="off" placeholder="Ej. DEMO-001"></label><label>Número de parte del proveedor (opcional)<input autocomplete="off" name="supplierPart" maxlength="100"></label><label>Nombre del material *<input autocomplete="off" name="name" required maxlength="180" placeholder="Ej. Conector de 8 vías"></label>
-<label>Categoría *<input autocomplete="off" name="category" required list="categories" maxlength="100" placeholder="Selecciona o escribe"><datalist id="categories"><option>Conectores</option><option>Terminales</option><option>Cintas</option><option>Clips</option><option>Tubos</option><option>Cinchos</option></datalist></label>
+<div><label>Categoría *<select id="categoryChoice" autocomplete="off" required></select></label><label id="manualCategoryLabel" hidden>Categoría solo para esta ficha<textarea name="category" autocomplete="off" rows="1" maxlength="100"></textarea></label></div>
 <label>Unidad de manejo *<input autocomplete="off" name="unit" required list="units" maxlength="80" placeholder="Pieza, metro, rollo…"><datalist id="units"><option>Pieza</option><option>Metro</option><option>Rollo</option><option>Kilogramo</option></datalist></label>
 <label class="wide">Características para identificarlo *<textarea autocomplete="off" name="features" required maxlength="2000" placeholder="Color, forma, tipo, detalles visibles…"></textarea></label>
 <input autocomplete="off" type="hidden" name="cass"><input autocomplete="off" type="hidden" name="pieceWeightUnit" value="g"><label>Peso por pieza (g)<input autocomplete="off" type="number" name="pieceKg" min="0" step="any"><output id="piecePreview"></output></label><label>Reempaque (piezas)<input autocomplete="off" type="number" name="repack" min="1" step="1"></label><label>Presentación del empaque<input autocomplete="off" name="packaging" maxlength="100" placeholder="Bolsa, caja, carrete…"></label><label>Empaque (piezas)<input autocomplete="off" name="quantity" type="number" min="0.001" step="any" placeholder="Ej. 100"></label>
@@ -445,20 +445,33 @@ async function start(){
  catch(e){$('#grid').append(el('div','No se pudo abrir el almacenamiento local. Permite los datos del sitio en tu navegador y vuelve a cargar la página.','empty'));$('#add').disabled=true;error(e);}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
-const categoryDefaults=[...$('#categories').options].map(o=>o.value);
 function storedCategoryNames(w,rows){
  return [...new Set([...rows.filter(d=>!d.deleted).map(d=>d.category),...(w.typeColors||[]).map(t=>t.name)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
 }
-function refreshCategoryChoices(){
- const stored=storedCategoryNames(warehouse,materials);
- const keys=new Set(stored.map(name=>name.toLowerCase()));
- const defaults=categoryDefaults.filter(name=>!keys.has(name.toLowerCase())&&!(warehouse.removedCategories||[]).includes(name.toLowerCase()));
- $('#categories').replaceChildren(...[...stored,...defaults].map(name=>new Option(name,name)));
+function registeredCategories(w){
+ return [...new Set((w.typeColors||[]).map(t=>t.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+}
+function configureCategory(value=''){
+ const select=$('#categoryChoice'),names=registeredCategories(warehouse);
+ const manual=new Option('Escribir solo para esta ficha','manual');manual.dataset.manual='yes';
+ select.replaceChildren(new Option('Selecciona una categoría',''),...names.map((name,i)=>new Option(name,String(i+1))),manual);
+ const match=names.indexOf(value);
+ select.selectedIndex=value?(match<0?select.options.length-1:match+1):0;
+ function sync(){
+  const field=$('#materialForm').elements.category,option=select.selectedOptions[0];
+  const typing=option===manual;
+  $('#manualCategoryLabel').hidden=!typing;
+  field.required=typing;
+  field.value=typing?'':select.selectedIndex?option.text:'';
+ }
+ sync();
+ if(select.selectedOptions[0]===manual)$('#materialForm').elements.category.value=value;
+ select.onchange=()=>{sync();if(select.selectedOptions[0]===manual)$('#materialForm').elements.category.focus();};
 }
 const cassKey=value=>(value||'').trim().toLocaleUpperCase('es');
 async function reload(){materials=(await all()).filter(d=>!d.deleted);warehouse=await get('settings','warehouse')||Warehouse.empty();updateCatalogPlans();materials.sort((a,b)=>a.part.localeCompare(b.part, 'es',{numeric:true}));
  for(const [id,values,title]of [['category',storedCategoryNames(warehouse,materials),'Todas las categorías'],['location',materials.flatMap(d=>d.locations.filter(inCatalogPlan).map(rackText)).filter(Boolean),'Todas las locaciones']]){const s=$('#'+id),old=s.value;s.replaceChildren(new Option(title,''));[...new Set(values)].sort().forEach(v=>s.add(new Option(v,v)));s.value=old;if(s.selectedIndex<0)s.value='';}
- refreshCategoryChoices();catalogScopes();
+ catalogScopes();
  render();await showDetail();if(typeof refreshWarehouse==='function')refreshWarehouse();}
 function render(){revoke(gridUrls);const q=$('#search').value.trim().toLocaleLowerCase('es'),cat=$('#category').value,loc=$('#location').value;
  const filtered=materials.filter(d=>Warehouse.projectMatches(d,$('#catalogProject').value,$('#catalogSub').value,$('#catalogCass').value)&&(!q||fields.map(k=>d[k]||'').join(' ').toLocaleLowerCase('es').includes(q))&&(!cat||d.category===cat)&&(!$('#catalogPlan').value||d.locations.some(inCatalogPlan))&&(!loc||d.locations.some(l=>inCatalogPlan(l)&&rackText(l)===loc)));
@@ -526,7 +539,7 @@ function displayedWeight(d){
 function weightCaption(d){
  return 'Peso por pieza (kg)';
 }
-async function openEditor(d){if(!Access.edit()||busy)return;try{warehouse=await get('settings','warehouse')||Warehouse.empty();materials=(await all()).filter(d=>!d.deleted);refreshCategoryChoices();editId=d?.id||null;editPhotos=[];$('#materialForm').reset();$('#formError').textContent='';$('#editorTitle').textContent=d?'Editar material':'Agregar material';fields.forEach(k=>$('#materialForm').elements[k].value=d?.[k]||'');const form=$('#materialForm').elements;form.pieceWeightUnit.value='g';form.pieceKg.value=shiftWeight(d?.pieceKg,3);updatePiecePreview();projectPicker(d);$('#locationRows').replaceChildren();(d?.locations||[{}]).forEach(locationRow);if(d){for(const id of d.photoIds){const p=await get('photos',id);if(!p)throw Error('Falta una fotografía. Restaura un respaldo.');editPhotos.push(p);}}renderEditPhotos();$('#editor').showModal();}catch(e){error(e);}}
+async function openEditor(d){if(!Access.edit()||busy)return;try{warehouse=await get('settings','warehouse')||Warehouse.empty();materials=(await all()).filter(d=>!d.deleted);editId=d?.id||null;editPhotos=[];$('#materialForm').reset();$('#formError').textContent='';$('#editorTitle').textContent=d?'Editar material':'Agregar material';fields.forEach(k=>$('#materialForm').elements[k].value=d?.[k]||'');configureCategory(d?.category||'');const form=$('#materialForm').elements;form.pieceWeightUnit.value='g';form.pieceKg.value=shiftWeight(d?.pieceKg,3);updatePiecePreview();projectPicker(d);$('#locationRows').replaceChildren();(d?.locations||[{}]).forEach(locationRow);if(d){for(const id of d.photoIds){const p=await get('photos',id);if(!p)throw Error('Falta una fotografía. Restaura un respaldo.');editPhotos.push(p);}}renderEditPhotos();$('#editor').showModal();}catch(e){error(e);}}
 function closeEditor(){if(!busy){$('#editor').close();revoke(editorUrls);editPhotos=[];}}
 function renderEditPhotos(){revoke(editorUrls);const list=$('#photoRows');list.replaceChildren();editPhotos.forEach((p,i)=>{const box=el('div',undefined,'photoedit'),img=el('img');img.src=url(p.thumb||p.blob,editorUrls);img.alt=`Fotografía ${i+1}`;box.append(img,btn(i===0?'★ Principal':'Hacer principal',()=>{editPhotos.unshift(editPhotos.splice(i,1)[0]);renderEditPhotos();}),btn('Recortar',()=>cropPhoto(p)),btn('Quitar foto',()=>{editPhotos.splice(i,1);renderEditPhotos();}));list.append(box);});}
 const toBlob=(canvas,type,quality)=>new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('No se pudo procesar la foto.')),type,quality));
@@ -571,7 +584,7 @@ function addCategory(){
   try{
    await mutateCatalog((w,rows)=>{
     const key=name.toLowerCase();
-    if(storedCategoryNames(w,rows).some(n=>n.trim().replace(/\s+/g,' ').toLowerCase()===key))throw Error('Esta categoría ya está registrada.');
+    if(registeredCategories(w).some(n=>n.trim().replace(/\s+/g,' ').toLowerCase()===key))throw Error('Esta categoría ya está registrada.');
     w.removedCategories=(w.removedCategories||[]).filter(k=>k!==key);
     return Warehouse.changeLabel(w,rows,false,name,name,'#738091');
    });
