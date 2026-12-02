@@ -421,7 +421,6 @@ const Access=(()=>{
   if(setup){password.minLength=12;repeat.autocomplete='new-password';root.append(el('p','Primera configuración de este navegador. Guarda tu contraseña de administrador.','muted'));}
   $('#accountsNav').onclick=management;$('#logoutNav').onclick=logout;
   document.addEventListener('input',e=>{if(e.target.closest('dialog[open]'))e.target.dataset.unsaved='';});
-  for(const id of ['editor','infoDialog'])$('#'+id).querySelector('.dialoghead').append(btn('Cerrar sesión',logout,'textbtn'));
   username.focus();
  }
  return {init,edit,admin,logout};
