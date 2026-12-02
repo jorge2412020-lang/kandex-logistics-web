@@ -340,7 +340,7 @@ const Access=(()=>{
   if(layoutDirty||$('#editor').open||document.querySelector('dialog[open] [data-unsaved]')){
    const dialog=el('dialog');
    const cancel=btn('Volver a la edición',()=>dialog.close());
-   dialog.append(el('h2','Hay cambios sin guardar'),cancel,btn('Descartar cambios y cerrar sesión',()=>{layoutDirty=false;exit();},'primary'));
+   dialog.append(el('h2','Hay cambios sin guardar'),cancel,btn('Descartar cambios',()=>{layoutDirty=false;exit();},'primary'));
    dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();cancel.focus();return;
   }
   layoutDirty=false;exit();
@@ -423,7 +423,7 @@ const Access=(()=>{
   document.addEventListener('input',e=>{if(e.target.closest('dialog[open]'))e.target.dataset.unsaved='';});
   username.focus();
  }
- return {init,edit,admin,logout};
+ return {init,edit,admin};
 })();
 </script><script>'use strict';
 const $=s=>document.querySelector(s), fields=['supplierPart','cass','pieceKg','pieceWeightUnit','repack','part','name','category','features','unit','packaging','quantity','project','special','notes'];
