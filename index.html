@@ -92,12 +92,12 @@ html:not(.signed-in) body{min-height:100vh;min-height:100svh;display:grid;place-
 #loginPanel label{gap:7px;color:#cedaea;font-weight:600}
 #loginPanel input{background:#0a1422;border:1px solid #475e7a;padding:12px 14px;border-radius:9px;min-height:46px}
 #loginPanel input[inputmode=numeric]{letter-spacing:.4em}
-#loginPanel .primary{background:#76eed2;color:#082724;border:0;border-radius:9px;font-weight:750;padding:13px}
-#loginPanel .primary:hover{background:#a0f5df}
+#loginPanel .primary{background:var(--blue);color:#fff;border:0;border-radius:9px;font-weight:750;padding:13px}
+#loginPanel .primary:hover{background:#2465da}
 #loginPanel :is(input,button,summary):focus-visible{outline:3px solid #83c9ff;outline-offset:3px}
 #loginPanel .access-error:empty{display:none}
 #loginPanel .muted,#loginPanel .login-conversion{margin:20px 0;color:#abc2d5;font-size:14px}
-#loginPanel summary{cursor:pointer;color:#a8e7df}
+#loginPanel summary{cursor:pointer;color:#8dbbff}
 #loginPanel details form{margin-top:20px}
 @media(prefers-reduced-motion:no-preference){#loginPanel .rack-scene{animation:scene-arrival .7s ease-out both}@keyframes scene-arrival{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}}
 @media(max-width:700px){#loginPanel{display:block;min-height:0;width:min(100%,460px);padding:0 24px 28px}#loginPanel .login-brand{height:144px;min-height:0;margin:0 -24px 26px;border-right:0;border-bottom:1px solid #385675}#loginPanel .login-brand img:not(.rack-scene){width:42%;left:6%;top:36%}#loginPanel .rack-scene{width:65%;left:78%;top:40%}#loginPanel .muted{margin-bottom:0}}
