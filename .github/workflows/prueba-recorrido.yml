@@ -1,0 +1,30 @@
+name: Pruebas del recorrido antes de iniciar sesión
+on:
+  push:
+    branches: [capturas/recorrido-inicio]
+    paths:
+      - 'index.html'
+      - 'capturas/verify.cjs'
+      - '.github/workflows/prueba-recorrido.yml'
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP/recorrido" --no-audit --no-fund playwright-core@1.56.1
+      - name: Verificar la entrada en Chrome
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/prueba-http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/recorrido/node_modules" node capturas/verify.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vista-del-acceso
+          path: verification/*.jpg
+          if-no-files-found: ignore
+          retention-days: 2
