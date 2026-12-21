@@ -1,0 +1,31 @@
+name: Capturas del recorrido de KANDEX
+on:
+  push:
+    branches: [capturas/recorrido-inicio]
+    paths:
+      - 'capturas/capture.cjs'
+      - '.github/workflows/capturas-recorrido.yml'
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar navegador de prueba
+        run: npm install --prefix "$RUNNER_TEMP/capturas" --no-audit --no-fund playwright-core@1.56.1
+      - name: Capturar la interfaz con materiales ficticios
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/capturas-http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/capturas/node_modules" node capturas/capture.cjs
+          for file in screens/*.png; do
+            convert "$file" -resize '1100x850>' -quality 88 "${file%.png}.webp"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recorrido-kandex
+          path: screens/*.webp
+          retention-days: 2
