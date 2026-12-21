@@ -18,6 +18,13 @@ const { randomInt } = require('node:crypto');
     await page.getByRole('button',{name:'Cargar ejemplos ficticios'}).click();
     await page.waitForFunction(() => document.querySelectorAll('#grid .card').length === 6);
     await page.evaluate(async () => {
+      for (const [part,file] of [['DEMO-001','conector'],['DEMO-002','terminal']]) {
+        const response = await fetch('/capturas/'+file+'.webp');
+        if (!response.ok) throw Error('No se encontró la fotografía de demostración.');
+        const photo = await optimize(await response.blob());
+        photo.id = materials.find(d => d.part === part).photoIds[0];
+        await transaction(['photos'],'readwrite', tx => tx.objectStore('photos').put(photo));
+      }
       const racks = ['A01','A02','A03','B01','B02','B03'].map((name,i) => ({
         id:'demo-'+name,name,planId:'main',zone:'Demo',x:45+(i%3)*293,y:88+Math.floor(i/3)*175,
         width:218,height:100,rotation:0,levels:[3,3],maxKg:160,ergoLimits:[15,12]
