@@ -15,6 +15,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Instalar la fuente de símbolos de la interfaz
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y fonts-noto-cjk
       - name: Preparar navegador de prueba
         run: npm install --prefix "$RUNNER_TEMP/capturas" --no-audit --no-fund playwright-core@1.56.1 sharp@0.34.3
       - name: Capturar la interfaz con materiales ficticios
