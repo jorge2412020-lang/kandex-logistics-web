@@ -16,14 +16,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Preparar navegador de prueba
-        run: npm install --prefix "$RUNNER_TEMP/capturas" --no-audit --no-fund playwright-core@1.56.1
+        run: npm install --prefix "$RUNNER_TEMP/capturas" --no-audit --no-fund playwright-core@1.56.1 sharp@0.34.3
       - name: Capturar la interfaz con materiales ficticios
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/capturas-http.log" 2>&1 &
           NODE_PATH="$RUNNER_TEMP/capturas/node_modules" node capturas/capture.cjs
-          for file in screens/*.png; do
-            convert "$file" -resize '1100x850>' -quality 88 "${file%.png}.webp"
-          done
+          NODE_PATH="$RUNNER_TEMP/capturas/node_modules" node <<'JS'
+          const sharp = require('sharp');
+          const fs = require('node:fs');
+          Promise.all(fs.readdirSync('screens').filter(f => f.endsWith('.png')).map(async f => {
+            await sharp('screens/' + f).resize({width: 1200, withoutEnlargement: true}).webp({quality: 92}).toFile('screens/' + f.replace('.png', '.webp'));
+          })).catch(err => { console.error(err); process.exitCode = 1; });
+          JS
       - uses: actions/upload-artifact@v4
         with:
           name: recorrido-kandex
