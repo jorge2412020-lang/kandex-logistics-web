@@ -107,9 +107,12 @@ const {randomInt} = require('node:crypto');
   console.log('Alta con moneda diferente y cancelación sin cambios correctas.');
 
   // Prueba de salida por los mismos controles que usa el operador.
-  await page.evaluate(()=>{window.print=()=>{document.documentElement.dataset.lastPrint=document.querySelector('#printSheet').innerText;};});
+  await page.evaluate(()=>{window.print=()=>{document.documentElement.dataset.lastPrint=document.querySelector('#printSheet').textContent;};});
   await page.locator('#detail').getByRole('button',{name:'Imprimir ficha'}).click();
+  await page.getByRole('button',{name:'Imprimir / Guardar PDF'}).click();
   await page.waitForFunction(()=>document.documentElement.dataset.lastPrint?.includes('DEMO-001'));
+  assert.doesNotMatch(await page.locator('.sheet-preview').innerText(),/0\.0375|EUR|Costo de prueba/);
+  await page.locator('#closeInfo').click();
   assert.doesNotMatch(await page.locator('#printSheet').textContent(),/0\.0375|EUR|Calculadora|USD|Costo de prueba/);
   await page.locator('#printListMode').click();await page.locator('#printMatches').click();
   assert.deepEqual(await page.locator('#printSheet th').allTextContents(),['Número de parte','Locación','Comentario']);
