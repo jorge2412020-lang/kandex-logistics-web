@@ -1,0 +1,19 @@
+name: Validar costos ficticios de materiales
+on:
+  push:
+    branches: [pruebas/costos-material]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP/kandex" --no-audit --no-fund playwright-core@1.56.1
+      - name: Probar costos, permisos e impresiones en Chrome
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/kandex-http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/kandex/node_modules" node pruebas/costos.cjs
