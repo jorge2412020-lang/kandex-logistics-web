@@ -454,7 +454,7 @@ const introReturnKey = 'kandex.intro.return';
 <label class="wide">Características para identificarlo *<textarea autocomplete="off" name="features" required maxlength="2000" placeholder="Color, forma, tipo, detalles visibles…"></textarea></label>
 <input autocomplete="off" type="hidden" name="cass"><input autocomplete="off" type="hidden" name="pieceWeightUnit" value="g"><label>Peso por pieza (g)<input autocomplete="off" type="number" name="pieceKg" min="0" step="any"><output id="piecePreview"></output></label><label>Reempaque (piezas)<input autocomplete="off" type="number" name="repack" min="1" step="1"></label><label>Presentación del empaque<input autocomplete="off" name="packaging" maxlength="100" placeholder="Bolsa, caja, carrete…"></label><label>Empaque (piezas)<input autocomplete="off" name="quantity" type="number" min="0.001" step="any" placeholder="Ej. 100"></label>
 <label class="wide">Proyectos / variantes<input autocomplete="off" type="hidden" name="project"></label><div id="projectPicker" class="wide"></div><label hidden></label><label>Características especiales<textarea autocomplete="off" name="special" maxlength="2000"></textarea></label><label>Observaciones de manejo<textarea autocomplete="off" name="notes" maxlength="2000"></textarea></label></div>
-<section class="demo-cost" id="materialCost" aria-label="Costo de prueba" hidden></section>
+<section class="demo-cost" id="materialCost" aria-label="Costos" hidden></section>
 <div class="sectionhead"><h3>Locaciones (opcional)</h3><button type="button" id="addLocation">＋ Locación</button></div><p class="muted">Selecciona un rack, nivel o subrack y posición del almacén. Al guardar se actualizan la ficha y el almacén automáticamente. También puedes cambiar de locación desde aquí.</p><div id="locationRows"></div>
 <div class="sectionhead"><h3>Fotografías *</h3><button type="button" id="uploadPhotos">＋ Subir fotografías</button><input autocomplete="off" id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden></div><p class="muted">Se optimizan para el catálogo. Hasta 25 MB por foto; conserva los originales por separado.</p><div id="photoRows" class="photoRows"></div><p id="formError" role="alert" class="error"></p><div class="formactions"><button id="cancelEditor" type="button">Cancelar</button><button class="primary" id="saveMaterial" type="submit">Guardar material</button></div></form></dialog>
 <dialog id="infoDialog"><div class="dialoghead"><h2 id="infoTitle"></h2><button class="close" id="closeInfo" aria-label="Cerrar">×</button></div><div id="infoContent"></div></dialog>
@@ -773,7 +773,7 @@ const Access=(()=>{
   state.roles.forEach(r=>s.add(new Option(r.name,r.id)));s.value=selected;wrap.append(s);f.insertBefore(wrap,f.lastElementChild.previousElementSibling);return s;
  }
  function costPicker(form, state, roles, saved='none') {
-  const wrap=el('label','Acceso a costos de prueba'),select=el('select');
+  const wrap=el('label','Acceso a costos'),select=el('select');
   wrap.append(select);form.insertBefore(wrap,form.lastElementChild.previousElementSibling);
   function update() {
    const grant=select.disabled?saved:(select.value||saved);
@@ -1135,7 +1135,7 @@ function addCategory(){
 }
 function directory(kind){const root=info(kind==='category'?'Categorías':'Locaciones');root.append(el('p','Selecciona una categoría para filtrar el catálogo.'));const combo=$('#'+kind);if(Access.edit()&&kind==='category')root.append(btn('Agregar categoría',addCategory,'primary'));if(Access.edit()&&kind==='category'&&(combo.options.length>1||warehouse.typeColors?.length))root.append(btn('Administrar categorías',()=>colorEditor(false),'primary'));[...combo.options].slice(1).forEach(o=>root.append(btn(o.text,()=>{viewWarehouse(false);combo.value=o.value;page=0;render();$('#infoDialog').close();})));if(combo.options.length===1)root.append(el('p','Todavía no hay valores registrados.'));}
 function backups(){const root=info('Respaldos del catálogo web');root.append(el('p','Exporta materiales, fotografías, proyectos y el almacén completo en un archivo .kandex. Úsalo para recuperar el catálogo o trasladarlo a otro navegador. Este formato es exclusivo de la versión web y no importa los ZIP de Windows.'),btn('Descargar respaldo',backup,'primary'),btn('Restaurar respaldo',()=>$('#restoreInput').click()),el('p','Restaurar reemplaza el catálogo actual. Antes se descargará una copia de seguridad. También se aceptan respaldos JSON anteriores de hasta 200 MB.'));
- if(Access.costs()!=='none')root.append(el('p','Los costos ficticios se guardan aparte en este navegador y se excluyen del respaldo general.','muted'));
+ if(Access.costs()!=='none')root.append(el('p','Los costos se guardan en este navegador y se excluyen del respaldo general.','muted'));
  if(navigator.storage?.estimate)navigator.storage.estimate().then(x=>{root.append(el('p',`Uso aproximado del sitio: ${(x.usage/1024/1024).toFixed(1)} MB. Los datos no se suben a GitHub.`));});}
 function base64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
 function decode(data){if(typeof data!=='string'||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data))throw Error('Fotografía inválida en el respaldo.');const raw=atob(data.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:data.slice(5,data.indexOf(';'))});}
@@ -1339,7 +1339,7 @@ const DemoCosts = (() => {
     if (!readable()) return;
     const panel = el('details',undefined,'demo-cost cost-detail');
     const body = el('div',undefined,'cost-body');
-    panel.append(el('summary','Costo de prueba'),body);
+    panel.append(el('summary','Costos'),body);
     let revision = 0;
     panel.addEventListener('toggle',async () => {
       const current = ++revision;
@@ -1349,7 +1349,7 @@ const DemoCosts = (() => {
         const price = await readPrice(material);
         if (current === revision && panel.open && panel.isConnected && readable()) savedPrice(body,price);
       } catch {
-        if (current === revision && panel.open && panel.isConnected) body.textContent = 'No se pudo consultar el costo de prueba.';
+        if (current === revision && panel.open && panel.isConnected) body.textContent = 'No se pudo consultar el costo por pieza.';
       }
     });
     parent.append(panel);
@@ -1376,7 +1376,7 @@ const DemoCosts = (() => {
     if (Access.costs() !== level) return;
     const section = $('#materialCost');
     section.hidden = false;
-    section.append(el('h3','Costo de prueba'),el('p','Usa importes ficticios en esta demostración.','muted'));
+    section.append(el('h3','Costos'));
     if (level === 'view') { savedPrice(section,price); return; }
     const unit = el('input');
     unit.id = 'unitCost'; unit.type = 'text'; unit.inputMode = 'decimal'; unit.maxLength = 20;
