@@ -59,7 +59,7 @@ const {randomInt} = require('node:crypto');
    await add.locator('summary').click();const f=add.locator('form');
    await f.getByLabel('Usuario',{exact:true}).fill(user);
    await f.getByLabel('PIN inicial (6 dígitos)').fill(pins.get(user));
-   await f.getByLabel('Rol',{exact:true}).selectOption(role);
+   await f.getByRole('combobox',{name:/^Rol/}).selectOption(role);
    await f.getByLabel('Acceso a costos de prueba').selectOption(cost);
    await f.getByRole('button',{name:'Crear cuenta',exact:true}).click();
    await page.locator('#infoContent tr').filter({hasText:user}).waitFor();
