@@ -75,6 +75,25 @@ html:not(.signed-in) .shell,html:not(.signed-in) #printSheet,[hidden]{display:no
 .account-state.active{background:#13352e;color:#99e6c4}.account-state.blocked{background:#463321;color:#ffce90}
 #infoContent>details>summary{padding:10px 0;cursor:pointer}
 
+.demo-cost { margin: 18px 0; padding: 16px; border: 1px solid #364a65; border-radius: 12px; background: #101c2b; }
+.demo-cost h3, .demo-cost p { margin: 0 0 9px; }
+.demo-cost h3, .cost-detail > summary { color: #d9e9ff; font-weight: 650; }
+.demo-cost .muted, .demo-cost small, .cost-default span { color: #adbed3; font-size: .86rem; }
+.cost-edit-row, .cost-calc-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 12px; }
+.demo-cost label { display: grid; gap: 6px; font-size: .9rem; }
+.demo-cost :is(input,select) { width: 100%; }
+.cost-default { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-top: 10px; }
+.cost-default button { padding: 5px 9px; font-size: .83rem; }
+.cost-calculator { margin-top: 13px; border-top: 1px solid #30445c; padding-top: 10px; }
+.demo-cost summary { cursor: pointer; }
+.cost-calculator summary { color: #a8ccff; }
+.cost-body, .cost-calc-row { margin-top: 12px; }
+.cost-calc-row output { align-self: center; font-weight: 650; color: #cfE4ff; overflow-wrap: anywhere; }
+.cost-calculator small { display: block; margin-top: 8px; }
+.cost-amount { font-variant-numeric: tabular-nums; }
+@media (max-width:600px) { .cost-edit-row, .cost-calc-row { grid-template-columns: 1fr; } }
+@media print { .demo-cost { display: none !important; } }
+
 /* Entrada de KANDEX Logistics */
 :root { --entry-logo: url("data:image/webp;base64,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"); }
 
@@ -435,6 +454,7 @@ const introReturnKey = 'kandex.intro.return';
 <label class="wide">Características para identificarlo *<textarea autocomplete="off" name="features" required maxlength="2000" placeholder="Color, forma, tipo, detalles visibles…"></textarea></label>
 <input autocomplete="off" type="hidden" name="cass"><input autocomplete="off" type="hidden" name="pieceWeightUnit" value="g"><label>Peso por pieza (g)<input autocomplete="off" type="number" name="pieceKg" min="0" step="any"><output id="piecePreview"></output></label><label>Reempaque (piezas)<input autocomplete="off" type="number" name="repack" min="1" step="1"></label><label>Presentación del empaque<input autocomplete="off" name="packaging" maxlength="100" placeholder="Bolsa, caja, carrete…"></label><label>Empaque (piezas)<input autocomplete="off" name="quantity" type="number" min="0.001" step="any" placeholder="Ej. 100"></label>
 <label class="wide">Proyectos / variantes<input autocomplete="off" type="hidden" name="project"></label><div id="projectPicker" class="wide"></div><label hidden></label><label>Características especiales<textarea autocomplete="off" name="special" maxlength="2000"></textarea></label><label>Observaciones de manejo<textarea autocomplete="off" name="notes" maxlength="2000"></textarea></label></div>
+<section class="demo-cost" id="materialCost" aria-label="Costo de prueba" hidden></section>
 <div class="sectionhead"><h3>Locaciones (opcional)</h3><button type="button" id="addLocation">＋ Locación</button></div><p class="muted">Selecciona un rack, nivel o subrack y posición del almacén. Al guardar se actualizan la ficha y el almacén automáticamente. También puedes cambiar de locación desde aquí.</p><div id="locationRows"></div>
 <div class="sectionhead"><h3>Fotografías *</h3><button type="button" id="uploadPhotos">＋ Subir fotografías</button><input autocomplete="off" id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden></div><p class="muted">Se optimizan para el catálogo. Hasta 25 MB por foto; conserva los originales por separado.</p><div id="photoRows" class="photoRows"></div><p id="formError" role="alert" class="error"></p><div class="formactions"><button id="cancelEditor" type="button">Cancelar</button><button class="primary" id="saveMaterial" type="submit">Guardar material</button></div></form></dialog>
 <dialog id="infoDialog"><div class="dialoghead"><h2 id="infoTitle"></h2><button class="close" id="closeInfo" aria-label="Cerrar">×</button></div><div id="infoContent"></div></dialog>
@@ -658,11 +678,21 @@ const Access=(()=>{
  const keyName=s=>s.trim().toLocaleLowerCase('es');
  function read(){const raw=localStorage.getItem(key);return raw===null?{roles:defaults,users:[]}:JSON.parse(raw);}
  function blocked(u){return Number(u.blockedUntil)>Date.now();}
- function role(){
+ function session(){
   if(!current)return null;
   const state=read(),u=state.users.find(x=>x.id===current.id);
   if(!u||!u.active||blocked(u)||u.version!==current.version)return null;
-  return state.roles.find(r=>r.id===u.role);
+  const role=state.roles.find(r=>r.id===u.role);
+  return role?{user:u,role}:null;
+ }
+ function role(){return session()?.role;}
+ function costs(){
+  const s=session();
+  if(!s)return 'none';
+  if(s.role.id==='admin')return 'edit';
+  const grant=s.user.costGrant;
+  if(grant==='edit'&&s.role.edit)return 'edit';
+  return grant==='view'||grant==='edit'?'view':'none';
  }
  const edit=()=>role()?.edit===true;
  const admin=()=>role()?.id==='admin';
@@ -742,6 +772,20 @@ const Access=(()=>{
   const wrap=el('label','Rol'),s=el('select');
   state.roles.forEach(r=>s.add(new Option(r.name,r.id)));s.value=selected;wrap.append(s);f.insertBefore(wrap,f.lastElementChild.previousElementSibling);return s;
  }
+ function costPicker(form, state, roles, saved='none') {
+  const wrap=el('label','Acceso a costos de prueba'),select=el('select');
+  wrap.append(select);form.insertBefore(wrap,form.lastElementChild.previousElementSibling);
+  function update() {
+   const grant=select.disabled?saved:(select.value||saved);
+   const role=state.roles.find(r=>r.id===roles.value);
+   select.replaceChildren(new Option('Sin acceso','none'),new Option('Consultar y calcular','view'));
+   if(role?.edit)select.add(new Option('Consultar, calcular y editar','edit'));
+   select.disabled=role?.id==='admin';
+   select.value=select.disabled?'edit':grant==='edit'&&!role?.edit?'view':grant;
+  }
+  roles.addEventListener('change',update);update();
+  return select;
+ }
  function management(){
   if(!admin())return;
   const root=$('#infoDialog').open?$('#infoContent'):info('Usuarios y permisos');root.replaceChildren();
@@ -777,10 +821,11 @@ const Access=(()=>{
    await change(s=>{
     if(!name||s.users.some(u=>keyName(u.name)===keyName(name)))throw Error('Elige otro nombre de usuario.');
     if(!s.roles.some(r=>r.id===pick.value))throw Error('El rol ya no existe.');
-    s.users.push({id:crypto.randomUUID(),name,...cred,active:true,version:1,role:pick.value});
+    s.users.push({id:crypto.randomUUID(),name,...cred,active:true,version:1,role:pick.value,costGrant:pick.value==='admin'?'none':grant.value});
    });management();
   });
   const username=input(create,'Usuario'),password=pinInput(create,'PIN inicial (6 dígitos)'),pick=selectRole(create,state,'employee');
+  const grant=costPicker(create,state,pick);
   const custom=form(roles,'Rol personalizado','Crear rol',async()=>{
    const name=roleName.value.trim();await change(s=>{
     if(!name||s.roles.some(r=>keyName(r.name)===keyName(name)))throw Error('Elige otro nombre de rol.');
@@ -803,9 +848,11 @@ const Access=(()=>{
   const access=form(root,user.name,'Guardar permisos',()=>update((account,s)=>{
    if(!s.roles.some(r=>r.id===pick.value))throw Error('Selecciona un rol registrado.');
    account.role=pick.value;account.active=enabled.checked;
+   account.costGrant=pick.value==='admin'?'none':grant.value;
   }));
   const pick=selectRole(access,state,user.role),enabled=input(access,'Cuenta habilitada','checkbox');
   enabled.required=false;enabled.checked=user.active;
+  const grant=costPicker(access,state,pick,user.costGrant||'none');
   const description=el('p',undefined,'muted');
   function describe(){
    const r=state.roles.find(r=>r.id===pick.value);
@@ -868,7 +915,7 @@ const Access=(()=>{
   document.addEventListener('input',e=>{if(e.target.closest('dialog[open]'))e.target.dataset.unsaved='';});
   if(!$('#entryIntro').open)username.focus({preventScroll:true});
  }
- return {init,edit,admin};
+ return {init,edit,admin,costs};
 })();
 </script><script>'use strict';
 const $=s=>document.querySelector(s), fields=['supplierPart','cass','pieceKg','pieceWeightUnit','repack','part','name','category','features','unit','packaging','quantity','project','special','notes'];
@@ -978,6 +1025,7 @@ function reset(){$('#catalogProject').value=$('#catalogSub').value='';$('#catalo
 async function select(id){selected=id;render();await showDetail();if(innerWidth<850)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});}
 async function showDetail(){revoke(detailUrls);const root=$('#detail'),d=materials.find(d=>d.id===selected);root.replaceChildren();const head=el('div',undefined,'actions');head.append(el('h2','Detalle del material'));root.append(head);if(!d){root.append(el('div','⌖','empty-icon'),el('p','Selecciona una pieza para consultar su ficha, fotografías y locaciones.','muted'));return;}
  if(Access.admin())head.append(btn('Mover a papelera',()=>trashMaterial(d)));if(Access.edit())head.append(btn('Editar',()=>openEditor(d)));head.append(btn('Imprimir ficha',()=>printSheet(d)));const img=el('img');img.className='detail-img';img.alt=d.name;img.tabIndex=0;img.onclick=()=>gallery(d);img.onkeydown=e=>{if(e.key==='Enter')gallery(d);};root.append(img,btn(`Ampliar fotografías (${d.photoIds.length})`,()=>gallery(d),'textbtn'));if(d.demo)root.append(el('div','MATERIAL FICTICIO','demo-badge'));root.append(el('div',d.part,'detail-part'),el('p',d.name,'detail-name'));
+ DemoCosts.detail(root,d);
  const titles={supplierPart:'Número de parte del proveedor',cass:'CASS',pieceKg:weightCaption(d),repack:'Reempaque (piezas)',category:'Categoría',features:'Características',unit:'Unidad de manejo',packaging:'Presentación del empaque',quantity:'Empaque (piezas)',project:'Proyecto / variante',special:'Características especiales',notes:'Observaciones de manejo'};
  Object.entries(titles).forEach(([k,t])=>{if(d[k]){const row=el('div',undefined,'dl-row');row.append(el('small',t),el('div',k==='project'?projectText(d):k==='pieceKg'?displayedWeight(d):d[k]));root.append(row);}});const row=el('div',undefined,'dl-row');row.append(el('small','Locaciones'));row.append(locationSummary(d.locations,true));root.append(row,el('p',`Alta: ${new Date(d.created).toLocaleDateString('es-MX')} · Actualizado: ${new Date(d.modified).toLocaleDateString('es-MX')}`,'muted'));
  const p=await get('photos',d.photoIds[0]);if(p&&img.isConnected)img.src=url(p.blob,detailUrls);
@@ -1029,7 +1077,10 @@ function displayedWeight(d){
 function weightCaption(d){
  return 'Peso por pieza (kg)';
 }
-async function openEditor(d){if(!Access.edit()||busy)return;try{warehouse=await get('settings','warehouse')||Warehouse.empty();materials=(await all()).filter(d=>!d.deleted);editId=d?.id||null;editPhotos=[];$('#materialForm').reset();$('#formError').textContent='';$('#editorTitle').textContent=d?'Editar material':'Agregar material';fields.forEach(k=>$('#materialForm').elements[k].value=d?.[k]||'');configureCategory(d?.category||'');const form=$('#materialForm').elements;form.pieceWeightUnit.value='g';form.pieceKg.value=shiftWeight(d?.pieceKg,3);updatePiecePreview();projectPicker(d);$('#locationRows').replaceChildren();(d?.locations||[{}]).forEach(locationRow);if(d){for(const id of d.photoIds){const p=await get('photos',id);if(!p)throw Error('Falta una fotografía. Restaura un respaldo.');editPhotos.push(p);}}renderEditPhotos();$('#editor').showModal();}catch(e){error(e);}}
+let editorOpening=false;
+async function openEditor(d){if(!Access.edit()||busy||editorOpening||$('#editor').open)return;editorOpening=true;try{warehouse=await get('settings','warehouse')||Warehouse.empty();materials=(await all()).filter(d=>!d.deleted);
+ if(d){d=materials.find(item=>item.id===d.id);if(!d)throw Error('La ficha ya no está disponible.');}
+ editId=d?.id||null;editPhotos=[];$('#materialForm').reset();$('#formError').textContent='';$('#editorTitle').textContent=d?'Editar material':'Agregar material';fields.forEach(k=>$('#materialForm').elements[k].value=d?.[k]||'');configureCategory(d?.category||'');const form=$('#materialForm').elements;form.pieceWeightUnit.value='g';form.pieceKg.value=shiftWeight(d?.pieceKg,3);updatePiecePreview();projectPicker(d);$('#locationRows').replaceChildren();(d?.locations||[{}]).forEach(locationRow);if(d){for(const id of d.photoIds){const p=await get('photos',id);if(!p)throw Error('Falta una fotografía. Restaura un respaldo.');editPhotos.push(p);}}await DemoCosts.editor(d);if(!Access.edit())return;renderEditPhotos();$('#editor').showModal();}catch(e){error(e);}finally{editorOpening=false;}}
 function closeEditor(){if(!busy){$('#editor').close();revoke(editorUrls);editPhotos=[];}}
 function renderEditPhotos(){revoke(editorUrls);const list=$('#photoRows');list.replaceChildren();editPhotos.forEach((p,i)=>{const box=el('div',undefined,'photoedit'),img=el('img');img.src=url(p.thumb||p.blob,editorUrls);img.alt=`Fotografía ${i+1}`;box.append(img,btn(i===0?'★ Principal':'Hacer principal',()=>{editPhotos.unshift(editPhotos.splice(i,1)[0]);renderEditPhotos();}),btn('Recortar',()=>cropPhoto(p)),btn('Quitar foto',()=>{editPhotos.splice(i,1);renderEditPhotos();}));list.append(box);});}
 const toBlob=(canvas,type,quality)=>new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('No se pudo procesar la foto.')),type,quality));
@@ -1057,7 +1108,7 @@ async function cropPhoto(photo){
 }
 async function upload(event){busy=true;$('#saveMaterial').disabled=true;$('#uploadPhotos').disabled=true;$('#formError').textContent='Procesando fotografías…';try{for(const file of event.target.files){if(editPhotos.length>=20)throw Error('Se permiten hasta 20 fotografías por material.');editPhotos.push(await optimize(file));}$('#formError').textContent='';}catch(e){$('#formError').textContent=e.message;}finally{busy=false;$('#saveMaterial').disabled=false;$('#uploadPhotos').disabled=false;event.target.value='';renderEditPhotos();}}
 function valid(d){Warehouse.validateWeights(d);for(const k of ['part','name','features','unit'])if(typeof d[k]!=='string'||!d[k].trim())throw Error('Completa todos los campos obligatorios.');if(!Array.isArray(d.locations)||d.locations.some(l=>!l||!['zone','rack','level','position'].some(k=>typeof l[k]==='string'&&l[k].trim())))throw Error('Agrega al menos una locación válida.');if(!Array.isArray(d.photoIds)||!d.photoIds.length||d.photoIds.length>20)throw Error('Agrega entre 1 y 20 fotografías.');if(d.quantity&&(!Number.isFinite(Number(d.quantity))||Number(d.quantity)<=0))throw Error('La cantidad por empaque debe ser mayor que cero.');}
-async function save(e){e.preventDefault();if(busy)return;busy=true;$('#saveMaterial').disabled=true;try{const old=materials.find(x=>x.id===editId),d={id:editId||crypto.randomUUID(),created:old?.created||new Date().toISOString(),modified:new Date().toISOString(),demo:old?.demo||false};fields.forEach(k=>d[k]=$('#materialForm').elements[k].value.trim());if(d.pieceWeightUnit==='g')d.pieceKg=shiftWeight(d.pieceKg,-3);d.links=readProjectLinks();if(d.links.some(l=>l.codes.some(c=>cassKey(c)===cassKey(d.cass))))d.cass='';d.partKey=d.part.toLocaleLowerCase('es');d.locations=readLocations();d.photoIds=editPhotos.map(p=>p.id);valid(d);if(materials.some(x=>x.partKey===d.partKey&&x.id!==d.id))throw Error('Ese número de parte ya existe. Busca y edita el registro original.');await mutateCatalog((w,rows)=>{const latest=rows.find(x=>x.id===d.id);if(old&&latest?.modified!==old.modified)throw Error('Este material cambió en otra ventana. Cierra el editor y vuelve a abrirlo.');return {warehouse:w,materials:[...rows.filter(x=>x.id!==d.id),d]};},(tx,remaining)=>{const retained=new Set(remaining.flatMap(item=>item.photoIds));const ps=tx.objectStore('photos');editPhotos.forEach(p=>ps.put(p));(old?.photoIds||[]).filter(id=>!retained.has(id)).forEach(id=>ps.delete(id));});selected=d.id;busy=false;closeEditor();await reload();toast('Material guardado en este navegador.');navigator.storage?.persist?.().catch(()=>{});}catch(e){$('#formError').textContent=e.name==='ConstraintError'?'Ese número de parte ya existe.':e.name==='QuotaExceededError'?'No hay espacio suficiente. Exporta un respaldo.':e.message;}finally{busy=false;$('#saveMaterial').disabled=false;}}
+async function save(e){e.preventDefault();if(busy)return;busy=true;$('#saveMaterial').disabled=true;try{const old=materials.find(x=>x.id===editId),d={id:editId||crypto.randomUUID(),created:old?.created||new Date().toISOString(),modified:new Date().toISOString(),demo:old?.demo||false};fields.forEach(k=>d[k]=$('#materialForm').elements[k].value.trim());if(d.pieceWeightUnit==='g')d.pieceKg=shiftWeight(d.pieceKg,-3);d.links=readProjectLinks();if(d.links.some(l=>l.codes.some(c=>cassKey(c)===cassKey(d.cass))))d.cass='';d.partKey=d.part.toLocaleLowerCase('es');d.locations=readLocations();d.photoIds=editPhotos.map(p=>p.id);valid(d);const price=DemoCosts.editorValue();if(materials.some(x=>x.partKey===d.partKey&&x.id!==d.id))throw Error('Ese número de parte ya existe. Busca y edita el registro original.');await mutateCatalog((w,rows)=>{const latest=rows.find(x=>x.id===d.id);if(old&&latest?.modified!==old.modified)throw Error('Este material cambió en otra ventana. Cierra el editor y vuelve a abrirlo.');return {warehouse:w,materials:[...rows.filter(x=>x.id!==d.id),d]};},(tx,remaining)=>{DemoCosts.writePrice(tx,d,price);const retained=new Set(remaining.flatMap(item=>item.photoIds));const ps=tx.objectStore('photos');editPhotos.forEach(p=>ps.put(p));(old?.photoIds||[]).filter(id=>!retained.has(id)).forEach(id=>ps.delete(id));});selected=d.id;busy=false;closeEditor();await reload();toast('Material guardado en este navegador.');navigator.storage?.persist?.().catch(()=>{});}catch(e){$('#formError').textContent=e.name==='ConstraintError'?'Ese número de parte ya existe.':e.name==='QuotaExceededError'?'No hay espacio suficiente. Exporta un respaldo.':e.message;}finally{busy=false;$('#saveMaterial').disabled=false;}}
 async function gallery(d){revoke(galleryUrls);$('#galleryTitle').textContent=d.part+' · Fotografías';$('#galleryThumbs').replaceChildren();$('#gallery').showModal();let i=0;for(const id of d.photoIds){const p=await get('photos',id);if(!p)continue;const src=url(p.blob,galleryUrls);if(i++===0)$('#largePhoto').src=src;const image=el('img');image.src=url(p.thumb||p.blob,galleryUrls);image.alt='Vista '+i;const b=btn('',()=>$('#largePhoto').src=src);b.append(image);$('#galleryThumbs').append(b);}}
 function info(title){$('#infoTitle').textContent=title;$('#infoContent').replaceChildren();$('#infoDialog').showModal();return $('#infoContent');}
 function addCategory(){
@@ -1084,6 +1135,7 @@ function addCategory(){
 }
 function directory(kind){const root=info(kind==='category'?'Categorías':'Locaciones');root.append(el('p','Selecciona una categoría para filtrar el catálogo.'));const combo=$('#'+kind);if(Access.edit()&&kind==='category')root.append(btn('Agregar categoría',addCategory,'primary'));if(Access.edit()&&kind==='category'&&(combo.options.length>1||warehouse.typeColors?.length))root.append(btn('Administrar categorías',()=>colorEditor(false),'primary'));[...combo.options].slice(1).forEach(o=>root.append(btn(o.text,()=>{viewWarehouse(false);combo.value=o.value;page=0;render();$('#infoDialog').close();})));if(combo.options.length===1)root.append(el('p','Todavía no hay valores registrados.'));}
 function backups(){const root=info('Respaldos del catálogo web');root.append(el('p','Exporta materiales, fotografías, proyectos y el almacén completo en un archivo .kandex. Úsalo para recuperar el catálogo o trasladarlo a otro navegador. Este formato es exclusivo de la versión web y no importa los ZIP de Windows.'),btn('Descargar respaldo',backup,'primary'),btn('Restaurar respaldo',()=>$('#restoreInput').click()),el('p','Restaurar reemplaza el catálogo actual. Antes se descargará una copia de seguridad. También se aceptan respaldos JSON anteriores de hasta 200 MB.'));
+ if(Access.costs()!=='none')root.append(el('p','Los costos ficticios se guardan aparte en este navegador y se excluyen del respaldo general.','muted'));
  if(navigator.storage?.estimate)navigator.storage.estimate().then(x=>{root.append(el('p',`Uso aproximado del sitio: ${(x.usage/1024/1024).toFixed(1)} MB. Los datos no se suben a GitHub.`));});}
 function base64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});}
 function decode(data){if(typeof data!=='string'||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data))throw Error('Fotografía inválida en el respaldo.');const raw=atob(data.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:data.slice(5,data.indexOf(';'))});}
@@ -1092,10 +1144,17 @@ async function backup(){if(!db)return false;try{toast('Preparando respaldo con f
 async function restore(event){const file=event.target.files[0];event.target.value='';if(!Access.admin()||!file||busy)return;busy=true;try{const data=await unpackBackup(file);if(data.app!=='KANDEX-WEB'||![1,2,3,4,5].includes(data.version)||!Array.isArray(data.materials)||!Array.isArray(data.photos))throw Error('Selecciona un respaldo JSON de KANDEX WEB. Los ZIP de Windows no son compatibles.');const ids=new Set(),parts=new Set(),photos=new Map();for(const p of data.photos){if(typeof p.id!=='string'||photos.has(p.id))throw Error('Identificador de foto inválido o duplicado.');const processed=await optimize(p.blob||decode(p.data));processed.id=p.id;photos.set(p.id,processed);}const clean=[];for(const raw of data.materials){const d={links:raw.links,id:raw.id,created:raw.created,modified:raw.modified,demo:!!raw.demo,locations:raw.locations,photoIds:raw.photoIds,deleted:raw.deleted||false,previousLocations:raw.previousLocations||[]};fields.forEach(k=>{if(raw[k]!==undefined&&typeof raw[k]!=='string')throw Error('Campo inválido en el respaldo.');d[k]=(raw[k]||'').trim();});valid(d);d.partKey=d.part.toLocaleLowerCase('es');if(typeof d.id!=='string'||ids.has(d.id)||parts.has(d.partKey)||d.photoIds.some(id=>!photos.has(id))||!Number.isFinite(Date.parse(d.created))||!Number.isFinite(Date.parse(d.modified)))throw Error('Respaldo incompleto o con registros duplicados.');ids.add(d.id);parts.add(d.partKey);clean.push(d);}
  const restoredWarehouse=data.version>=2?data.warehouse:Warehouse.empty();Warehouse.migrateProjects(restoredWarehouse,clean);Warehouse.validate(restoredWarehouse,clean);if(!confirm(`Respaldo: ${data.created||'Fecha no indicada'}\n${clean.length} materiales · ${restoredWarehouse.racks.length} racks.\nSe reemplazarán el catálogo y el almacén actuales. ¿Continuar?`))return;
  if((await all()).length||warehouse.racks.length){if(!await backup())throw Error('No se pudo crear el respaldo previo.');if(!confirm('Comprueba que el respaldo previo se descargó. ¿Ya tienes la copia y deseas restaurar?'))return;}
- await transaction(['materials','photos','settings'],'readwrite',tx=>{tx.objectStore('settings').put({...restoredWarehouse,id:'warehouse',revision:Date.now()});tx.objectStore('materials').clear();tx.objectStore('photos').clear();photos.forEach(p=>tx.objectStore('photos').put(p));clean.forEach(d=>tx.objectStore('materials').put(d));});selected=null;page=0;await reload();$('#infoDialog').close();toast('Catálogo restaurado.');}catch(e){error(e);}finally{busy=false;}}
+ await transaction(['materials','photos','settings'],'readwrite',tx=>{DemoCosts.pruneAfterRestore(tx.objectStore('settings'),clean);tx.objectStore('settings').put({...restoredWarehouse,id:'warehouse',revision:Date.now()});tx.objectStore('materials').clear();tx.objectStore('photos').clear();photos.forEach(p=>tx.objectStore('photos').put(p));clean.forEach(d=>tx.objectStore('materials').put(d));});selected=null;page=0;await reload();$('#infoDialog').close();toast('Catálogo restaurado.');}catch(e){error(e);}finally{busy=false;}}
 async function seed(){if(busy)return;busy=true;try{const specs=[['Conector de 8 vías','Conectores','#334b68','Negro, seguro azul, 8 cavidades'],['Terminal metálica','Terminales','#b6c4d5','Metálica, acabado plateado'],['Cinta para arnés','Cintas','#263344','Cinta negra de tela'],['Clip de sujeción','Clips','#e3e8ed','Nylon blanco'],['Tubo corrugado','Tubos','#526174','Tubo flexible negro'],['Cincho de nylon','Cinchos','#d9e6ef','Cincho blanco']];const entries=[];
  for(let i=0;i<specs.length;i++){const [name,category,color,features]=specs[i],part=`DEMO-00${i+1}`;if(materials.some(d=>d.part===part))continue;const canvas=document.createElement('canvas');canvas.width=700;canvas.height=420;const ctx=canvas.getContext('2d');ctx.fillStyle='#e6ebf1';ctx.fillRect(0,0,700,420);ctx.fillStyle=color;ctx.strokeStyle='#63748a';ctx.lineWidth=5;ctx.save();ctx.translate(350,185);if(i===2||i===4){ctx.beginPath();ctx.ellipse(0,0,105,95,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c5ad89';ctx.beginPath();ctx.ellipse(0,0,50,47,0,0,Math.PI*2);ctx.fill();}else if(i===0){ctx.fillRect(-135,-70,270,150);ctx.fillStyle='#0868ff';ctx.fillRect(-70,-95,140,30);ctx.fillStyle='#111821';for(let j=0;j<8;j++)ctx.fillRect(-115+(j%4)*60,-50+Math.floor(j/4)*65,40,45);}else{ctx.fillRect(-130,-30,260,60);ctx.strokeRect(-130,-30,260,60);ctx.fillRect(-130,-55,55,110);}ctx.restore();ctx.fillStyle='#526174';ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText('ILUSTRACIÓN · MATERIAL FICTICIO',350,350);const p=await optimize(await toBlob(canvas,'image/png')),stamp=new Date().toISOString();const d={id:crypto.randomUUID(),part,partKey:part.toLowerCase(),name,category,features,unit:'Pieza',packaging:'Bolsa',quantity:'100',project:'Proyecto Demo',special:'Referencia de demostración',notes:'Datos ficticios para explorar el catálogo.',locations:[{zone:String.fromCharCode(65+Math.floor(i/2)),rack:'0'+(i%2+1),level:'1',position:'03'}],photoIds:[p.id],created:stamp,modified:stamp,demo:true};entries.push({d,p});}
- await transaction(['materials','photos'],'readwrite',tx=>entries.forEach(({d,p})=>{tx.objectStore('materials').put(d);tx.objectStore('photos').put(p);}));await reload();toast('Se cargaron materiales ficticios de demostración.');}catch(e){error(e);}finally{busy=false;}}
+ await mutateCatalog((w,rows)=>{
+  const parts=new Set(rows.map(d=>d.partKey));
+  const additions=entries.map(entry=>entry.d).filter(d=>!parts.has(d.partKey));
+  return {warehouse:w,materials:rows.concat(Warehouse.migrateProjects(w,additions))};
+ },(tx,rows)=>{
+  const accepted=new Set(rows.map(d=>d.id));
+  for(const {d,p} of entries)if(accepted.has(d.id))tx.objectStore('photos').put(p);
+ });await reload();toast('Se cargaron materiales ficticios de demostración.');}catch(e){error(e);}finally{busy=false;}}
 $('#add').onclick=()=>openEditor();$('#catalogNav').onclick=reset;$('#clearFilters').onclick=reset;$('#categoriesNav').onclick=()=>directory('category');$('#backupsNav').onclick=backups;$('#noticeBackup').onclick=backup;$('#prev').onclick=()=>{page--;render();};$('#next').onclick=()=>{page++;render();};let searchTimer;$('#search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=0;render();},160);};$('#catalogCass').onchange=$('#category').onchange=$('#location').onchange=()=>{page=0;render();};$('#closeEditor').onclick=$('#cancelEditor').onclick=closeEditor;$('#editor').addEventListener('cancel',e=>{if(busy)e.preventDefault();});$('#addLocation').onclick=()=>locationRow();$('#uploadPhotos').onclick=()=>$('#photoInput').click();$('#photoInput').onchange=upload;$('#materialForm').onsubmit=save;$('#closeInfo').onclick=()=>$('#infoDialog').close();$('#closeGallery').onclick=()=>{$('#gallery').close();revoke(galleryUrls);};$('#restoreInput').onchange=restore;$('#about').onclick=()=>{
  const content=info('Acerca de KANDEX');
  content.append(el('h3','KANDEX LOGISTICS'),el('p','Identifica. Localiza. Organiza.','muted'),
@@ -1169,7 +1228,190 @@ function updatePiecePreview(){
  $('#piecePreview').textContent=value?shiftWeight(value,-3)+' kg por pieza':'';
 }
 $('#materialForm').elements.pieceKg.oninput=updatePiecePreview;
-</script><script>'use strict';
+</script><script>
+'use strict';
+const Importes = (() => {
+  const monedas = ['USD', 'EUR'];
+  function costoUnitario(value) {
+    const normal = String(value ?? '').trim().replace(',', '.');
+    if (normal === '') return null;
+    if (!/^(?:\d{1,12}(?:\.\d{1,6})?|\.\d{1,6})$/.test(normal)) {
+      throw Error('Escribe un costo positivo o cero, con hasta seis decimales.');
+    }
+    const [entero, fraccion = ''] = normal.split('.');
+    const decimales = fraccion.replace(/0+$/, '');
+    return BigInt(entero || 0).toString() + (decimales ? '.' + decimales : '');
+  }
+  function total(precio, cantidad) {
+    const unitario = costoUnitario(precio);
+    if (unitario === null) throw Error('Primero registra el costo de una pieza.');
+    const unidades = String(cantidad ?? '').trim();
+    if (!/^\d{1,12}$/.test(unidades) || BigInt(unidades) < 1n) {
+      throw Error('Escribe una cantidad entera de piezas mayor que cero.');
+    }
+    const [entero, fraccion = ''] = unitario.split('.');
+    const micros = BigInt(entero) * 1000000n + BigInt(fraccion.padEnd(6, '0'));
+    const centavos = (micros * BigInt(unidades) + 5000n) / 10000n;
+    return (centavos / 100n).toString() + '.' + (centavos % 100n).toString().padStart(2, '0');
+  }
+  return { monedas, costoUnitario, total };
+})();
+
+const DemoCosts = (() => {
+  const prefix = 'demo-unit-cost:';
+  const currencyKey = 'kandex.demo.default-currency';
+  const currencyNames = {USD:'USD · Dólar estadounidense', EUR:'EUR · Euro'};
+  const key = id => prefix + id;
+  const isCurrency = value => Importes.monedas.includes(value);
+  const readable = () => Access.costs() !== 'none';
+  let editorFields = null;
+
+  function preference() {
+    const value = localStorage.getItem(currencyKey);
+    return isCurrency(value) ? value : 'USD';
+  }
+  function format(amount, currency) {
+    const [whole, fraction = ''] = amount.split('.');
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + fraction.padEnd(2,'0') + ' ' + currency;
+  }
+  async function readPrice(material) {
+    if (!material || !readable()) return null;
+    const price = await get('settings',key(material.id));
+    if (!readable() || !price || price.materialCreated !== material.created) return null;
+    return price;
+  }
+  function writePrice(tx, material, price) {
+    if (price === undefined) return;
+    if (Access.costs() !== 'edit') throw Error('Se requiere permiso para editar costos.');
+    const store = tx.objectStore('settings');
+    if (price === null) store.delete(key(material.id));
+    else store.put({id:key(material.id),materialCreated:material.created,amount:price.amount,currency:price.currency});
+  }
+  function pruneAfterRestore(store, materials) {
+    const kept = new Map(materials.map(d => [key(d.id), d.created]));
+    const request = store.openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      if (typeof cursor.key === 'string' && cursor.key.startsWith(prefix) &&
+          (!kept.has(cursor.key) || kept.get(cursor.key) !== cursor.value.materialCreated)) cursor.delete();
+      cursor.continue();
+    };
+  }
+  function labelled(text, input) {
+    const label = el('label',text);
+    label.append(input);
+    return label;
+  }
+  function calculator(container, getPrice) {
+    const panel = el('details',undefined,'cost-calculator');
+    const summary = el('summary','Calcular por cantidad');
+    const quantity = el('input');
+    quantity.type = 'text'; quantity.inputMode = 'numeric'; quantity.maxLength = 12;
+    const result = el('output');
+    result.setAttribute('aria-live','polite');
+    function refresh() {
+      result.textContent = '';
+      if (!panel.open || !quantity.value.trim() || !readable()) return;
+      try {
+        const price = getPrice();
+        if (!price) throw Error('Escribe primero el costo por pieza.');
+        result.textContent = 'Total estimado · ' + format(Importes.total(price.amount,quantity.value),price.currency);
+      } catch (err) { result.textContent = err.message; }
+    }
+    const row = el('div',undefined,'cost-calc-row');
+    row.append(labelled('Cantidad de piezas',quantity),result);
+    panel.append(summary,row,el('small','La cantidad y el resultado se descartan al cerrar la calculadora.'));
+    panel.addEventListener('toggle',() => {
+      if (!panel.open) { quantity.value = ''; result.textContent = ''; }
+    });
+    quantity.addEventListener('input',refresh);
+    quantity.addEventListener('keydown',event => { if (event.key === 'Enter') event.preventDefault(); });
+    container.append(panel);
+    return refresh;
+  }
+  function savedPrice(container, price) {
+    if (!price) { container.append(el('p','Costo por pieza sin registrar.','muted')); return; }
+    container.append(el('p','Costo por pieza · ' + format(price.amount,price.currency),'cost-amount'));
+    calculator(container,() => price);
+  }
+  function detail(parent, material) {
+    if (!readable()) return;
+    const panel = el('details',undefined,'demo-cost cost-detail');
+    const body = el('div',undefined,'cost-body');
+    panel.append(el('summary','Costo de prueba'),body);
+    let revision = 0;
+    panel.addEventListener('toggle',async () => {
+      const current = ++revision;
+      body.replaceChildren();
+      if (!panel.open || !readable()) return;
+      try {
+        const price = await readPrice(material);
+        if (current === revision && panel.open && panel.isConnected && readable()) savedPrice(body,price);
+      } catch {
+        if (current === revision && panel.open && panel.isConnected) body.textContent = 'No se pudo consultar el costo de prueba.';
+      }
+    });
+    parent.append(panel);
+  }
+  function editorValue() {
+    if (!editorFields) return undefined;
+    if (Access.costs() !== 'edit') throw Error('El permiso de costos cambió. Vuelve a abrir la ficha.');
+    const amount = Importes.costoUnitario(editorFields.unit.value);
+    if (amount === null) return null;
+    const currency = editorFields.currency.value;
+    if (!isCurrency(currency)) throw Error('Selecciona USD o EUR.');
+    return {amount,currency};
+  }
+  function clearEditor() {
+    const section = $('#materialCost');
+    section.replaceChildren(); section.hidden = true;
+    editorFields = null;
+  }
+  async function editor(material) {
+    clearEditor();
+    const level = Access.costs();
+    if (level === 'none' || (level === 'view' && !material)) return;
+    const price = await readPrice(material);
+    if (Access.costs() !== level) return;
+    const section = $('#materialCost');
+    section.hidden = false;
+    section.append(el('h3','Costo de prueba'),el('p','Usa importes ficticios en esta demostración.','muted'));
+    if (level === 'view') { savedPrice(section,price); return; }
+    const unit = el('input');
+    unit.id = 'unitCost'; unit.type = 'text'; unit.inputMode = 'decimal'; unit.maxLength = 20;
+    unit.placeholder = 'Ej. 0.0375'; unit.value = price?.amount ?? '';
+    const currency = el('select'); currency.id = 'costCurrency'; currency.autocomplete = 'off';
+    for (const code of Importes.monedas) currency.add(new Option(currencyNames[code],code));
+    currency.value = price?.currency || preference();
+    editorFields = {unit,currency};
+    const row = el('div',undefined,'cost-edit-row');
+    row.append(labelled('Costo por pieza (opcional)',unit),labelled('Moneda',currency));
+    section.append(row);
+    if (Access.admin()) {
+      const settings = el('div',undefined,'cost-default');
+      const note = el('span'); note.setAttribute('role','status');
+      const button = btn('Usar como predeterminada',() => {
+        if (!Access.admin() || !isCurrency(currency.value)) return;
+        try { localStorage.setItem(currencyKey,currency.value); update(); }
+        catch { note.textContent = 'No se pudo guardar la moneda predeterminada.'; }
+      });
+      function update() {
+        const current = preference();
+        note.textContent = 'Moneda predeterminada para nuevas fichas · ' + current;
+        button.disabled = current === currency.value;
+      }
+      currency.addEventListener('change',update);
+      settings.append(note,button); section.append(settings); update();
+    }
+    const refresh = calculator(section,editorValue);
+    unit.addEventListener('input',refresh); currency.addEventListener('change',refresh);
+  }
+  $('#editor').addEventListener('close',() => { if (!$('#editor').open) clearEditor(); });
+  return {key,detail,editor,editorValue,writePrice,pruneAfterRestore};
+})();
+</script>
+<script>'use strict';
 let warehouse=Warehouse.empty(),draft=null,warehouseOpen=false,layoutEdit=false,layoutDirty=false,activeRack=null,zoneFilter='',projectFilter='',cassFilter='',subFilter='',warehouseQuery='',onlyUnlocated=false,onlyFree=false,moveSource=null;
 let warehouseUrls=[],printUrls=[];
 /* All writes validate against a fresh read in the same IndexedDB transaction. */
@@ -1764,6 +2006,7 @@ $('#trashNav').onclick=async()=>{
     if(!found?.deleted||found.modified!==item.modified)throw Error('La ficha cambió. Abre de nuevo la papelera.');
     return {warehouse:w,materials:rows.filter(d=>d.id!==item.id)};
    },(tx,remaining)=>{
+    tx.objectStore('settings').delete(DemoCosts.key(item.id));
     tx.objectStore('materials').delete(item.id);
     const used=new Set(remaining.flatMap(d=>d.photoIds));
     for(const id of item.photoIds)if(!used.has(id))tx.objectStore('photos').delete(id);
