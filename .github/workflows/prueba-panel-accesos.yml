@@ -1,0 +1,27 @@
+name: Validar panel de usuarios y permisos
+on:
+  push:
+    branches: [pruebas/panel-de-accesos]
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP/kandex" --no-audit --no-fund playwright-core@1.56.1
+      - name: Probar el panel en Chrome
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/kandex-http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/kandex/node_modules" node pruebas/panel-accesos.cjs
+      - name: Conservar capturas de validación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vista-panel
+          path: capturas-accesos/
+          if-no-files-found: ignore
+          retention-days: 3
