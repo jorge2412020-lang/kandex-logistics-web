@@ -1,0 +1,143 @@
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const {randomInt}=require('node:crypto');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'});
+ const url='http://127.0.0.1:4173';
+ try{
+  const ctx=await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'});
+  const errors=[];const pins=new Map();
+  async function page(){
+   const p=await ctx.newPage();p.setDefaultTimeout(7500);
+   p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+   await p.goto(url);return p;
+  }
+  const admin=await page(), owner='Ana Lozano';
+  function pin(user){if(!pins.has(user))pins.set(user,String(randomInt(100000,1000000)));return pins.get(user);}
+  async function login(p,name,first=false){
+   const f=p.locator('#entryCredentials form').first();
+   await f.getByLabel('Usuario',{exact:true}).fill(name);await f.getByLabel('PIN de 6 dígitos',{exact:true}).fill(pin(name));
+   if(first)await f.getByLabel('Confirmar PIN').fill(pin(name));
+   await f.getByRole('button',{name:first?'Crear cuenta e ingresar':'Ingresar',exact:true}).click();
+   await p.locator('#loginPanel').waitFor({state:'hidden'});
+   await p.waitForFunction(()=>document.querySelector('#grid .card, #grid .empty'));
+  }
+  await login(admin,owner,true);
+  await admin.getByRole('button',{name:'Cargar ejemplos ficticios'}).click();
+  await admin.waitForFunction(()=>document.querySelectorAll('#grid .card').length===6);
+  await admin.locator('#accountsNav').click();
+  const panel=admin.locator('#accessPanel');
+  const roleTab=panel.getByRole('tab',{name:'Roles y permisos'}), accountsTab=panel.getByRole('tab',{name:'Cuentas',exact:true});
+  const accounts=admin.locator('#apAccounts'),roles=admin.locator('#apRoles');
+  const body=panel.locator('.ap-body');
+  await roles.getByRole('heading',{name:'Administrador',exact:true}).waitFor();
+  assert.equal(await roles.locator('.ap-mark.is-on').count(),8);
+  await roles.getByRole('button',{name:/^Supervisor/}).click();
+  assert.equal(await roles.locator('.ap-mark.is-off').count(),1);
+  assert.equal(await roles.getByRole('button',{name:'Editar rol'}).count(),0);
+  await roleTab.focus();await admin.keyboard.press('ArrowRight');assert.equal(await accountsTab.getAttribute('aria-selected'),'true');
+  await admin.keyboard.press('Home');assert.equal(await roleTab.getAttribute('aria-selected'),'true');
+  await roles.getByRole('button',{name:'Crear rol',exact:true}).click();
+  await roles.getByLabel('Nombre del rol').fill('Líder de turno');
+  await roles.getByRole('checkbox',{name:/Movimientos de almacén/}).check();
+  await roles.getByRole('button',{name:'Crear rol',exact:true}).click();
+  await roles.getByRole('heading',{name:'Líder de turno'}).waitFor();
+  assert.equal(await roles.locator('.ap-mark.is-on').count(),2);
+  const leaderId=await roles.locator('.ap-role-pick[aria-pressed=true]').getAttribute('data-role-id');
+  await accountsTab.click();
+  async function add(name,id,cost){
+   await accounts.getByRole('button',{name:'Crear cuenta',exact:true}).click();
+   await accounts.getByLabel('Usuario',{exact:true}).fill(name);
+   await accounts.getByLabel('PIN inicial (6 dígitos)').fill(pin(name));await accounts.getByLabel('Rol',{exact:true}).selectOption(id);
+   assert(await accounts.getByRole('radio',{name:'Sin acceso',exact:true}).isChecked());
+   if(id!=='supervisor')assert(await accounts.getByRole('radio',{name:'Editar costos'}).isDisabled());
+   if(cost)await accounts.getByRole('radio',{name:cost,exact:true}).check();
+   await accounts.getByRole('button',{name:'Crear cuenta',exact:true}).click();
+   await accounts.getByRole('rowheader',{name:name,exact:true}).waitFor();
+  }
+  await add('Elena Mora','supervisor','Editar costos');await add('Diego Cruz','supervisor','Ver costos');
+  await add('Luis Ríos','employee','Ver costos');await add('Mar Salas',leaderId);
+  await accounts.getByLabel('Filtrar por acceso a costos').selectOption('edit');
+  assert.deepEqual(await accounts.locator('tbody th').allTextContents(),['AAna Lozano','EElena Mora']);
+  await accounts.getByLabel('Filtrar por rol').selectOption('supervisor');
+  assert.equal(await accounts.locator('tbody th').count(),1);
+  await accounts.getByRole('searchbox').fill('imposible');await accounts.getByText('Ninguna cuenta coincide con los filtros.').waitFor();
+  await accounts.getByRole('searchbox').fill('');await accounts.getByLabel('Filtrar por acceso a costos').selectOption('');await accounts.getByLabel('Filtrar por rol').selectOption('');
+  await fs.mkdir('capturas-accesos',{recursive:true});
+  await panel.screenshot({path:'capturas-accesos/cuentas.png'});
+  await roleTab.click();await roles.getByRole('button',{name:/^Supervisor/}).click();
+  await panel.screenshot({path:'capturas-accesos/roles.png'});
+  await roles.getByRole('button',{name:'Ver cuentas'}).click();
+  assert.equal(await accounts.getByLabel('Filtrar por rol').inputValue(),'supervisor');assert.equal(await accounts.locator('tbody th').count(),2);
+  const manage=name=>accounts.getByRole('button',{name:'Administrar a '+name,exact:true});
+  await manage('Elena Mora').click();await panel.screenshot({path:'capturas-accesos/permiso.png'});
+  await accounts.getByLabel('Rol',{exact:true}).selectOption(leaderId);
+  assert(await accounts.getByRole('radio',{name:'Ver costos'}).isChecked());
+  assert(await accounts.getByRole('radio',{name:'Editar costos'}).isDisabled());
+  await accounts.getByLabel('Rol',{exact:true}).selectOption('supervisor');
+  assert(await accounts.getByRole('radio',{name:'Ver costos'}).isChecked());
+  await accounts.getByRole('button',{name:'Cancelar'}).click();
+  await roleTab.click();
+  await admin.setViewportSize({width:390,height:740});await roles.getByRole('button',{name:/^Supervisor/}).click();
+  await body.evaluate(e=>{e.scrollTop=0;});
+  assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  assert(await body.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await panel.screenshot({path:'capturas-accesos/movil.png'});
+  await roles.getByRole('button',{name:/^Líder de turno/}).click();await roles.getByRole('button',{name:'Editar rol'}).click();
+  const footer=roles.getByRole('button',{name:'Guardar cambios'});
+  const visible=await footer.evaluate(b=>{const r=b.getBoundingClientRect(),d=b.closest('dialog').getBoundingClientRect();return r.top>=d.top && r.bottom<=d.bottom;});assert(visible,'Acción Guardar visible en el móvil');
+  await roles.getByRole('button',{name:'Cancelar'}).click();await accountsTab.click();
+  assert(await body.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+  await admin.setViewportSize({width:1440,height:960});await admin.locator('#apClose').click();
+  console.log('Directorio, filtros combinados, rol personalizado, diseño adaptable, teclado y guardado visibles.');
+  async function part(p){
+   await p.locator('#catalogNav').click();
+   await p.locator('#grid .card').filter({has:p.locator('.part',{hasText:'DEMO-001'})}).getByRole('button',{name:'Ver ficha'}).click();
+   await p.locator('#detail .detail-part').filter({hasText:'DEMO-001'}).waitFor();
+  }
+  async function editor(p){await part(p);await p.locator('#detail').getByRole('button',{name:'Editar',exact:true}).click();await p.locator('#editor').waitFor();}
+  await editor(admin);await admin.locator('#unitCost').fill('1.25');await admin.locator('#saveMaterial').click();await admin.locator('#editor').waitFor({state:'hidden'});
+  const sup=await page();await login(sup,'Elena Mora');
+  assert(await sup.locator('#accountsNav').isHidden());assert(await sup.locator('#backupsNav').isVisible());assert(await sup.locator('#trashNav').isVisible());
+  await editor(sup);await sup.locator('#unitCost').fill('1.35');await sup.locator('#saveMaterial').click();await sup.locator('#editor').waitFor({state:'hidden'});
+  const reader=await page();await login(reader,'Diego Cruz');await editor(reader);
+  assert.equal(await reader.locator('#unitCost').count(),0);assert.match(await reader.locator('#materialCost').innerText(),/1.35 USD/);
+  await reader.locator('#cancelEditor').click();await part(reader);
+  await reader.locator('#detail').getByRole('button',{name:'Mover a papelera'}).click();
+  await reader.locator('#detail .detail-part').waitFor({state:'hidden'});await reader.locator('#trashNav').click();
+  await reader.getByRole('button',{name:'Eliminar definitivamente DEMO-001'}).click();
+  await reader.getByText('Se requiere autorización adicional para completar la eliminación.').waitFor({state:'attached'});
+  await reader.getByRole('button',{name:/Restaurar DEMO-001/}).click();
+  await reader.locator('#infoDialog').waitFor({state:'hidden'});await reader.locator('#detail .detail-part').waitFor();
+  await reader.locator('#backupsNav').click();
+  const d=reader.waitForEvent('download');await reader.getByRole('button',{name:'Descargar respaldo'}).click();
+  const bytes=await fs.readFile(await (await d).path());assert(!bytes.includes(Buffer.from('demo-unit-cost:')));
+  await reader.locator('#restoreInput').setInputFiles({name:'respaldo.kandex',mimeType:'application/octet-stream',buffer:bytes});
+  await reader.locator('#infoDialog').waitFor({state:'hidden'});await editor(reader);assert.match(await reader.locator('#materialCost').innerText(),/1.35 USD/);await reader.locator('#cancelEditor').click();
+  const employee=await page();await login(employee,'Luis Ríos');await part(employee);
+  assert.equal(await employee.locator('#detail').getByRole('button',{name:'Editar',exact:true}).count(),0);
+  await employee.locator('#detail .cost-detail summary').first().click();await employee.locator('.cost-amount').waitFor();
+  assert.equal(await employee.locator('#backupsNav').isVisible(),false);assert.equal(await employee.locator('#accountsNav').isVisible(),false);
+  const leader=await page();await login(leader,'Mar Salas');assert(await leader.locator('#add').isHidden());assert(await leader.locator('#backupsNav').isHidden());
+  await admin.locator('#accountsNav').click();await roleTab.click();await roles.getByRole('button',{name:/^Líder de turno/}).click();await roles.getByRole('button',{name:'Editar rol'}).click();
+  await roles.getByLabel('Nombre del rol').fill('Coordinación de turno');await roles.getByRole('checkbox',{name:/Fichas de materiales/}).check();
+  await roles.getByRole('checkbox',{name:/Movimientos de almacén/}).uncheck();
+  await roles.getByRole('button',{name:'Guardar cambios'}).click();await roles.getByRole('heading',{name:'Coordinación de turno'}).waitFor();
+  await leader.getByRole('heading',{name:'Iniciar sesión',exact:true}).waitFor();
+  await login(leader,'Mar Salas');await editor(leader);
+  assert(await leader.locator('#addLocation').isHidden());assert(await leader.locator('#materialCost').isHidden());
+  await leader.locator('#materialForm [name=notes]').fill('Registro de capacitación');await leader.locator('#saveMaterial').click();await leader.locator('#editor').waitFor({state:'hidden'});
+  await accountsTab.click();await manage('Elena Mora').click();
+  await accounts.getByRole('radio',{name:'Sin acceso'}).check();await accounts.getByRole('button',{name:'Guardar permisos'}).click();
+  await sup.getByRole('heading',{name:'Iniciar sesión',exact:true}).waitFor();await login(sup,'Elena Mora');await editor(sup);assert(await sup.locator('#materialCost').isHidden());await sup.locator('#cancelEditor').click();
+  await manage('Mar Salas').click();await accounts.getByText('Bloqueo y eliminación',{exact:true}).click();await accounts.getByRole('button',{name:'Bloquear cuenta'}).click();
+  await accounts.getByRole('row',{name:/Mar Salas/}).getByText('Bloqueada').waitFor();
+  await leader.getByRole('heading',{name:'Iniciar sesión',exact:true}).waitFor();
+  await manage('Mar Salas').click();await accounts.getByText('Bloqueo y eliminación',{exact:true}).click();await accounts.getByRole('button',{name:'Desbloquear cuenta'}).click();
+  await manage('Mar Salas').click();await accounts.getByText('Bloqueo y eliminación',{exact:true}).click();await accounts.getByRole('button',{name:'Eliminar cuenta'}).click();
+  await accounts.getByRole('rowheader',{name:'Mar Salas'}).waitFor({state:'detached'});
+  assert.deepEqual(errors,[]);
+  console.log('Edición y consulta de costos, revocación, permisos por rol, respaldo, papelera, bloqueo, desbloqueo y eliminación comprobados.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
