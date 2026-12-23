@@ -501,6 +501,15 @@ html:not(.signed-in) body {
  .ap-form-actions { flex-wrap:wrap; }.ap-form-actions .ap-error:not(:empty) { flex-basis:100%; }
 }
 @media(max-width:410px){ .ap-account-fields { grid-template-columns:1fr; }.ap-actions { gap:2px; }.ap-role-cap { gap:7px; }.ap-role-cap .ap-symbol { width:32px; height:32px; } }
+#accessPanel .ap-enabled input {
+ appearance:none; width:32px; height:19px; border-radius:20px; padding:2px;
+ border:1px solid #60718b; background:#263445; cursor:pointer;
+}
+#accessPanel .ap-enabled input::after {
+ content:""; display:block; width:13px; height:13px; background:#e5ecf6; border-radius:50%;
+}
+#accessPanel .ap-enabled input:checked { background:#246bdb; border-color:#5795f0; }
+#accessPanel .ap-enabled input:checked::after { transform:translateX(13px); }
 </style></head><body>
 
 <dialog id="entryIntro" aria-label="Introducción de KANDEX Logistics">
@@ -908,6 +917,12 @@ const Access=(()=>{
     localStorage.setItem(key,JSON.stringify(s));throw Error(error);
    }
    if(migrateTo){Object.assign(u,await credential(migrateTo));u.version++;}
+   // Normalize grants from earlier versions and refresh any sessions using them.
+   for(const account of s.users){
+    if(account.costGrant==='edit' && account.role!=='supervisor' && account.role!=='admin'){
+     account.costGrant='view';account.version=(account.version||0)+1;
+    }
+   }
    delete u.failed;delete u.retryAt;
    localStorage.setItem(key,JSON.stringify(s));return u;
   });
@@ -967,7 +982,7 @@ const Access=(()=>{
  const costNames = {none:'Sin acceso',view:'Consulta',edit:'Edición'};
  const roleNotes = {
   admin:'Administra la operación, las cuentas y sus autorizaciones.',
-  supervisor:'Gestiona la operación del almacén. La edición de costos se autoriza por cuenta.',
+  supervisor:'Control operativo de materiales, locaciones, cargas y respaldos.',
   employee:'Consulta materiales, posiciones y estadísticas e imprime fichas o listas.'
  };
  const panelIcons = {
@@ -1195,7 +1210,7 @@ const Access=(()=>{
    if(!users.length){const cell=body.insertRow().insertCell();cell.colSpan=5;cell.className='ap-empty';cell.textContent='Ninguna cuenta coincide con los filtros.';}
    results.textContent=users.length===s.users.length?countLabel(users.length):users.length+' de '+countLabel(s.users.length);
   }
-  search.oninput=roleFilter.onchange=costFilter.onchange=draw;draw();
+  search.oninput=roleFilter.onchange=costFilter.onchange=()=>{$('#apNotice').textContent='';draw();};draw();
  }
  function costChoices(parent,roleSelector,user){
   const group=el('fieldset',undefined,'ap-cost-group'),choices=el('div',undefined,'ap-cost-choices');
