@@ -1026,7 +1026,7 @@ const Access=(()=>{
   if(!admin())return;
   const dialog=$('#accessPanel');
   if(dialog.open)return;
-  area='roles';selectedRole=baseRole(selectedRole)||roleById(read(),selectedRole)?selectedRole:'admin';
+  area='roles';if(!roleById(read(),selectedRole))selectedRole='admin';
   filters=filterDefaults();displayPanel();dialog.showModal();$('#apRolesTab').focus({preventScroll:true});
  }
  function bindPanel(){
@@ -1099,7 +1099,8 @@ const Access=(()=>{
   show(roleById(s,selectedRole)||ordered[0]);
  }
  function labeled(parent,name,control) {
-  const wrap=el('label',undefined,'ap-field');wrap.append(el('span',name),control);parent.append(wrap);return control;
+  const wrap=el('label',undefined,'ap-field');control.setAttribute('aria-label',name);
+  wrap.append(el('span',name),control);parent.append(wrap);return control;
  }
  function selectOptions(items,value='') {
   const select=el('select');for(const [id,label] of items)select.add(new Option(label,id));
