@@ -1,21 +1,25 @@
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 const {randomInt}=require('node:crypto');
+const fs=require('node:fs/promises');
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});
  try{
   const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference',serviceWorkers:'block'});
   await context.addInitScript(()=>{
-   window.arrivalTest={starts:[],ends:[],inputReady:false,duration:0};
+   window.arrivalTest={starts:[],ends:[],inputReady:false,duration:0,delay:0,origin:0};
    for(const event of ['animationstart','animationend']) document.addEventListener(event,e=>{
     if(!e.animationName.startsWith('session-'))return;
     const record=window.arrivalTest;
     record[event==='animationstart'?'starts':'ends'].push(e.animationName);
+    if(event==='animationstart' && e.animationName==='session-glint')record.origin=performance.now();
     if(event==='animationstart' && e.animationName==='session-trace'){
      const nav=document.querySelector('#catalogNav'),r=nav.getBoundingClientRect();
      const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
      record.inputReady=!document.querySelector('dialog[open]') && !nav.disabled && nav.contains(hit);
-     record.duration=parseFloat(getComputedStyle(e.target,'::after').animationDuration);
+     const trace=getComputedStyle(e.target,'::after');
+     record.duration=parseFloat(trace.animationDuration);
+     record.delay=parseFloat(trace.animationDelay);
     }
    });
   });
@@ -36,9 +40,11 @@ const {randomInt}=require('node:crypto');
    await page.waitForFunction(()=>window.arrivalTest.ends.includes('session-trace'));
    await page.waitForFunction(()=>!document.querySelector('.shell.session-arrival'));
    const seen=await page.evaluate(()=>window.arrivalTest);
+   assert.deepEqual(seen.starts,['session-glint','session-catalog','session-trace']);
    assert.deepEqual(seen.starts.sort(),['session-catalog','session-glint','session-trace']);
    assert.deepEqual(seen.ends.sort(),seen.starts);assert(seen.inputReady,'Catálogo accesible desde el primer fotograma');
-   assert.equal(seen.duration,.68);
+   assert.equal(seen.delay,.24);assert.equal(seen.duration,1.11);
+   assert.equal(Math.round(1000*(seen.delay+seen.duration)),1350);
   }
   async function leave(){
    await page.locator('#logoutNav').click();
@@ -48,7 +54,14 @@ const {randomInt}=require('node:crypto');
   await page.goto('http://127.0.0.1:4173');
   await page.getByRole('button',{name:'Omitir intro'}).click();
   assert.equal(await page.evaluate(()=>window.arrivalTest.starts.length),0);
-  await submit('Administrador de muestra',pin,true);await signed();await verifyArrival();
+  await fs.mkdir('capturas-transicion',{recursive:true});
+  await submit('Administrador de muestra',pin,true);await signed();
+  const clip={x:0,y:0,width:1440,height:210};
+  for(const [ms,name] of [[210,'logo'],[760,'borde']]){
+   await page.waitForFunction(t=>window.arrivalTest.origin>0&&performance.now()-window.arrivalTest.origin>=t,ms);
+   await page.screenshot({path:'capturas-transicion/'+name+'.png',clip});
+  }
+  await verifyArrival();
   await page.locator('#warehouseNav').click();await page.locator('#warehouseView').waitFor();await page.locator('#catalogNav').click();
   assert.equal(await page.evaluate(()=>window.arrivalTest.starts.length),3);
   await page.locator('#accountsNav').click();await page.locator('#apAccountsTab').click();
@@ -67,7 +80,14 @@ const {randomInt}=require('node:crypto');
   assert.equal(await page.locator('.session-arrival').count(),0);assert.equal(await page.evaluate(()=>window.arrivalTest.starts.length),0);
   await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#warehouseNav').click();await page.locator('#catalogNav').click();
   assert.equal(await page.evaluate(()=>window.arrivalTest.starts.length),0);
+  await leave();await submit(user,pin);await signed();
+  await page.waitForFunction(()=>window.arrivalTest.starts.includes('session-trace'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>!document.querySelector('.session-arrival'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#warehouseNav').click();await page.locator('#catalogNav').click();
+  assert.equal(await page.evaluate(()=>window.arrivalTest.starts.length),3);
   assert.deepEqual(errors,[]);
-  console.log('Transición de 680 ms verificada en escritorio y móvil, con entradas válidas, PIN incorrecto, navegación y movimiento reducido.');
+  console.log('Transición de 1.35 s verificada en escritorio y móvil, con entradas válidas, PIN incorrecto, navegación y movimiento reducido.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
