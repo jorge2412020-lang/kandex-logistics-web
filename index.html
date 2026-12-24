@@ -84,36 +84,47 @@ html:not(.signed-in) .shell,html:not(.signed-in) #printSheet,[hidden]{display:no
 .cost-calculator small { display: block; margin-top: 8px; }
 .cost-amount { font-variant-numeric: tabular-nums; }
 @media (max-width:600px) { .cost-edit-row, .cost-calc-row { grid-template-columns: 1fr; } }
-/* A single blue sweep accompanies the first view of the catalog. */
+/* The logo catches the light first, then a fine beam travels across the top edge. */
 @media screen and (prefers-reduced-motion: no-preference) {
  .shell.session-arrival::after {
-  content:""; position:fixed; z-index:5; inset:0 0 auto; height:3px;
-  pointer-events:none; transform-origin:left;
-  background:linear-gradient(90deg,#155fe4 0%,#3d94ff 75%,#93caff 96%,transparent);
-  box-shadow:0 2px 9px #227dff66;
-  animation:session-trace 680ms cubic-bezier(.22,.7,.24,1) both;
+  --beam-width:clamp(150px,32vw,520px);
+  content:""; position:fixed; inset:0 0 auto; z-index:5; height:18px; pointer-events:none;
+  background-image:
+   linear-gradient(90deg,transparent 0%,#1b60e31c 15%,#367fffc9 50%,#72bdff 71%,#def5ff 78%,#86ccff8c 80%,transparent 87%),
+   radial-gradient(ellipse at 76% 0%,#438fff42,transparent 61%),
+   linear-gradient(90deg,#2262cb33,#4386e388 40%,#1a50a833);
+  background-repeat:no-repeat;
+  background-size:var(--beam-width) 3px,var(--beam-width) 100%,100% 1px;
+  animation:session-trace 1110ms 240ms cubic-bezier(.36,.08,.35,1) both;
  }
- .session-arrival .nav-brand { position:relative; overflow:hidden; }
+ .session-arrival .nav-brand {position:relative; overflow:hidden;}
  .session-arrival .nav-brand::after {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(108deg,transparent 27%,#3789ff26 43%,#94c8ff70 50%,#428fff30 56%,transparent 71%);
-  animation:session-glint 550ms cubic-bezier(.23,.65,.3,1) both;
+  background:linear-gradient(108deg,transparent 22%,#2873ef20 39%,#70afff70 48%,
+   #d7eeffae 50%,#5098ff5c 52%,transparent 61%,#73b7ff32 66%,transparent 69%);
+  animation:session-glint 820ms cubic-bezier(.35,.04,.25,1) both;
  }
  .session-arrival > main {
-  animation:session-catalog 400ms cubic-bezier(.21,.73,.24,1) both;
- }
- @keyframes session-trace {
-  0% {transform:scaleX(0);opacity:0;}
-  15% {opacity:1;}
-  72% {transform:scaleX(1);opacity:1;}
-  100% {transform:scaleX(1);opacity:0;}
+  animation:session-catalog 610ms 90ms cubic-bezier(.2,.74,.25,1) both;
  }
  @keyframes session-glint {
-  from {transform:translateX(-105%);}
-  to {transform:translateX(105%);}
+  0% {transform:translateX(-100%);opacity:0;}
+  18%,72% {opacity:.95;}
+  100% {transform:translateX(100%);opacity:0;}
+ }
+ @keyframes session-trace {
+  from {
+   background-position:calc(0px - var(--beam-width)) top,calc(0px - var(--beam-width)) top,left top;
+   opacity:0;
+  }
+  14%,79% {opacity:1;}
+  to {
+   background-position:calc(100% + var(--beam-width)) top,calc(100% + var(--beam-width)) top,left top;
+   opacity:0;
+  }
  }
  @keyframes session-catalog {
-  from {transform:translateY(6px);opacity:.72;}
+  from {transform:translateY(6px);opacity:.82;}
   to {transform:none;opacity:1;}
  }
 }
@@ -1341,10 +1352,21 @@ const Access=(()=>{
   body.append(panelButton('Eliminar cuenta',null,()=>{if(confirm('¿Eliminar permanentemente la cuenta de '+user.name+'?'))act((u,s)=>{s.users=s.users.filter(item=>item.id!==u.id);},'Cuenta eliminada.');},'ap-button ap-danger'));
  }
  function animateSessionArrival(){
-  if(!window.matchMedia('screen and (prefers-reduced-motion: no-preference)').matches)return;
-  const shell=$('.shell');
+  const motion=window.matchMedia('screen and (prefers-reduced-motion: no-preference)');
+  if(!motion.matches)return;
+  const shell=$('.shell'),listeners=new AbortController();
+  function finish(){
+   listeners.abort();
+   shell.classList.remove('session-arrival');
+  }
+  function finishTrace(event){
+   if(event.target===shell&&event.animationName==='session-trace')finish();
+  }
+  const options={signal:listeners.signal};
+  shell.addEventListener('animationend',finishTrace,options);
+  shell.addEventListener('animationcancel',finishTrace,options);
+  motion.addEventListener('change',finish,options);
   shell.classList.add('session-arrival');
-  window.setTimeout(()=>shell.classList.remove('session-arrival'),760);
  }
  function init(){
   const setup=!read().users.length,root=$('#loginPanel');
