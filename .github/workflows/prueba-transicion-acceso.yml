@@ -17,3 +17,9 @@ jobs:
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/kandex-http.log" 2>&1 &
           NODE_PATH="$RUNNER_TEMP/kandex/node_modules" node pruebas/transicion-acceso.cjs
+      - name: Conservar dos fotogramas de validación
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotogramas-entrada
+          path: capturas-transicion/
+          retention-days: 2
