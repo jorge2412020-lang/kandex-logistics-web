@@ -84,6 +84,40 @@ html:not(.signed-in) .shell,html:not(.signed-in) #printSheet,[hidden]{display:no
 .cost-calculator small { display: block; margin-top: 8px; }
 .cost-amount { font-variant-numeric: tabular-nums; }
 @media (max-width:600px) { .cost-edit-row, .cost-calc-row { grid-template-columns: 1fr; } }
+/* A single blue sweep accompanies the first view of the catalog. */
+@media screen and (prefers-reduced-motion: no-preference) {
+ .shell.session-arrival::after {
+  content:""; position:fixed; z-index:5; inset:0 0 auto; height:3px;
+  pointer-events:none; transform-origin:left;
+  background:linear-gradient(90deg,#155fe4 0%,#3d94ff 75%,#93caff 96%,transparent);
+  box-shadow:0 2px 9px #227dff66;
+  animation:session-trace 680ms cubic-bezier(.22,.7,.24,1) both;
+ }
+ .session-arrival .nav-brand { position:relative; overflow:hidden; }
+ .session-arrival .nav-brand::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(108deg,transparent 27%,#3789ff26 43%,#94c8ff70 50%,#428fff30 56%,transparent 71%);
+  animation:session-glint 550ms cubic-bezier(.23,.65,.3,1) both;
+ }
+ .session-arrival > main {
+  animation:session-catalog 400ms cubic-bezier(.21,.73,.24,1) both;
+ }
+ @keyframes session-trace {
+  0% {transform:scaleX(0);opacity:0;}
+  15% {opacity:1;}
+  72% {transform:scaleX(1);opacity:1;}
+  100% {transform:scaleX(1);opacity:0;}
+ }
+ @keyframes session-glint {
+  from {transform:translateX(-105%);}
+  to {transform:translateX(105%);}
+ }
+ @keyframes session-catalog {
+  from {transform:translateY(6px);opacity:.72;}
+  to {transform:none;opacity:1;}
+ }
+}
+
 @media print { .demo-cost { display: none !important; } }
 
 /* Entrada de KANDEX Logistics */
@@ -1306,6 +1340,12 @@ const Access=(()=>{
   }
   body.append(panelButton('Eliminar cuenta',null,()=>{if(confirm('¿Eliminar permanentemente la cuenta de '+user.name+'?'))act((u,s)=>{s.users=s.users.filter(item=>item.id!==u.id);},'Cuenta eliminada.');},'ap-button ap-danger'));
  }
+ function animateSessionArrival(){
+  if(!window.matchMedia('screen and (prefers-reduced-motion: no-preference)').matches)return;
+  const shell=$('.shell');
+  shell.classList.add('session-arrival');
+  window.setTimeout(()=>shell.classList.remove('session-arrival'),760);
+ }
  function init(){
   const setup=!read().users.length,root=$('#loginPanel');
   const pane=$('#entryCredentials');
@@ -1325,6 +1365,7 @@ const Access=(()=>{
    $('#backupsNav').hidden=$('#noticeBackup').hidden=!can('backups');
    $('#trashNav').hidden=!can('trash');
    $('#add').hidden=!can('catalog');
+   animateSessionArrival();
    await start();
   },'h1');
   const guidance=setup?'Esta cuenta administrará los usuarios y permisos de este navegador.':'Ingresa con la cuenta registrada en este navegador.';
