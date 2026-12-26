@@ -92,11 +92,24 @@ const {randomInt}=require('node:crypto');
   // Save an account restriction from the administrator window while the confirmation is onscreen.
   await accounts.getByRole('button',{name:'Administrar a '+employee}).click();
   await accounts.getByLabel('Cuenta habilitada').uncheck();
-  await e.evaluate(()=>{new MutationObserver(()=>{
-   if(document.documentElement.classList.contains('signed-in'))sessionStorage.setItem('test-catalog-visible','yes');
-  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});});
-  await submit(e,employee,pin);await e.locator('#sessionApproval').waitFor();
-  await accounts.getByRole('button',{name:'Guardar permisos'}).click();
+  // Signal the open screen directly between the two test tabs so switching tabs cannot delay the save.
+  await accounts.getByRole('button',{name:'Guardar permisos'}).evaluate(save=>{
+   const channel=new BroadcastChannel('prueba-confirmacion-abierta');
+   channel.onmessage=()=>{channel.close();save.click();};
+  });
+  await e.evaluate(()=>{
+   new MutationObserver(()=>{
+    if(document.documentElement.classList.contains('signed-in'))sessionStorage.setItem('test-catalog-visible','yes');
+   }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+   const screen=document.querySelector('#sessionApproval'),channel=new BroadcastChannel('prueba-confirmacion-abierta');
+   const observer=new MutationObserver(()=>{
+    if(screen.hidden)return;
+    observer.disconnect();channel.postMessage('abierta');channel.close();
+   });
+   observer.observe(screen,{attributes:true,attributeFilter:['hidden']});
+  });
+  await submit(e,employee,pin);
+  await a.getByText('Permisos de la cuenta guardados.',{exact:true}).waitFor();
   await form(e).getByRole('button',{name:'Ingresar',exact:true}).waitFor();
   assert.equal(await e.evaluate(()=>sessionStorage.getItem('test-catalog-visible')),null);
   await submit(e,employee,pin);await form(e).getByRole('alert').filter({hasText:'Revisa tu usuario'}).waitFor();
